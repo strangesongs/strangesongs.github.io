@@ -54,3 +54,4 @@ TITLE (year) author | notes
 47. NADJA (1928) andré breton | translated by mark polizzotti (translation 2025)
 48. DON JUAN IN THE VILLAGE (1990) jane delynn
 49. THE LESBIAN BODY (1973) monique wittig | translated by david le vay
+50. IN THRALL (1982) jane delynn
