@@ -136,3 +136,5 @@ date TITLE (year) director | format | location | notes
 11.23 RED ROOMS (2023) pascal plante | streaming | kanopy
 11.26 THE VANISHING (1988) george sluizer | streaming | criterion channel *
 11.29 PEKING OPERA BLUES (1986) tsui hark | streaming | criterion channel
+
+12.09 HARD TO BE A GOD (2013) aleksei german | dcp | los feliz 3 *
