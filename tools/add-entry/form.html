@@ -63,6 +63,7 @@
             <label><span class="label">format</span><input type="text" name="format" list="formats" placeholder="dcp"></label>
         </div>
         <label class="check"><input type="checkbox" name="repeat"> seen it before (repeat viewing)</label>
+        <label class="check"><input type="checkbox" id="keep"> keep where, format + notes for the next film</label>
     </div>
 
     <div data-for="book">
@@ -100,6 +101,7 @@ const kind = document.getElementById('kind');
 const preview = document.getElementById('preview');
 const status = document.getElementById('status');
 const submit = document.getElementById('submit');
+const keepBox = document.getElementById('keep');
 
 function today() {
     const d = new Date();
@@ -150,8 +152,12 @@ form.addEventListener('submit', async event => {
         document.getElementById('added-list').prepend(li);
         document.getElementById('added').hidden = false;
         const keep = { kind: kind.value, date: form.date.value, listYear: form.listYear.value };
+        const keepFilm = keep.kind === 'film' && keepBox.checked;
+        const film = { location: form.location.value, format: form.format.value, notes: form.notes.value };
         form.reset();
         kind.value = keep.kind; form.date.value = keep.date; form.listYear.value = keep.listYear;
+        keepBox.checked = keepFilm;
+        if (keepFilm) ['location', 'format', 'notes'].forEach(k => { form.elements[k].value = film[k]; });
         showFields();
         form.querySelector('[data-for]:not([hidden]) input[type=text]')?.focus();
     } catch (error) {

@@ -139,7 +139,7 @@ Same numbered-list format as books.
 - Streaming on a plane: `streaming | <airline> flight` (`streaming | united flight`). The service never goes in the format field (`netflix streaming`, `streaming on a delta flight`), and the location is never `home`. If you don't know the service, leave the location out rather than guessing.
 - For discs watched at home, the location field is the disc's label: `dvd | criterion collection`, `dvd | new yorker video`, `blu-ray | arrow video`. Don't write "home" or "home viewing": anything without a cinema is already counted as home viewing. A disc projected at a venue takes the venue instead (`dvd | video archives cinema club @ los feliz theater`).
 - Use these canonical venue names (most common):
-  - `2220 arts + archives` (for lightstruck screenings there, `lightstruck @ 2220 arts + archives` or `2220 arts + archives | presented by lightstruck`)
+  - `2220 arts + archives` (for lightstruck screenings there, always `2220 arts + archives | presented by lightstruck`, with the venue as the location and lightstruck in the notes)
   - `walt disney concert hall`
   - `egyptian theater`, `aero theater`, `los feliz 3`, `new beverly cinema`, `alamo drafthouse`, `regency theater`
   - `academy museum` (or `ted mann theater @ academy museum`)

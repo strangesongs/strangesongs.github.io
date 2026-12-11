@@ -23,12 +23,12 @@ date TITLE (year) director | format | location | notes
 03.01 BEAU TRAVAIL (1999) claire denis | dcp | egyptian theater
 03.09 MONA LISA (1986) neil jordan | streaming | criterion channel
 03.12 BRIEF ENCOUNTER (1945) david lean | streaming | criterion channel *
-03.14 JANINE (1990) cheryl dunye | digital | lightstruck @ 2220 arts + archives
-03.14 THE POTLUCK AND THE PASSION (1993) cheryl dunye | digital | lightstruck @ 2220 arts + archives
-03.14 AN UNTITLED PORTRAIT (1993) cheryl dunye | digital | lightstruck @ 2220 arts + archives
-03.14 VANILLA SEX (1992) cheryl dunye | digital | lightstruck @ 2220 arts + archives
-03.14 SHE DON'T FADE (1991) cheryl dunye | digital | lightstruck @ 2220 arts + archives
-03.14 GREETINGS FROM AFRICA (1995) cheryl dunye | 16mm | lightstruck @ 2220 arts + archives
+03.14 JANINE (1990) cheryl dunye | digital | 2220 arts + archives | presented by lightstruck · cheryl dunye: shorts from the '90s
+03.14 THE POTLUCK AND THE PASSION (1993) cheryl dunye | digital | 2220 arts + archives | presented by lightstruck · cheryl dunye: shorts from the '90s
+03.14 AN UNTITLED PORTRAIT (1993) cheryl dunye | digital | 2220 arts + archives | presented by lightstruck · cheryl dunye: shorts from the '90s
+03.14 VANILLA SEX (1992) cheryl dunye | digital | 2220 arts + archives | presented by lightstruck · cheryl dunye: shorts from the '90s
+03.14 SHE DON'T FADE (1991) cheryl dunye | digital | 2220 arts + archives | presented by lightstruck · cheryl dunye: shorts from the '90s
+03.14 GREETINGS FROM AFRICA (1995) cheryl dunye | 16mm | 2220 arts + archives | presented by lightstruck · cheryl dunye: shorts from the '90s
 03.16 ORIGINAL CAST ALBUM: "COMPANY" (1970) d.a. pennebaker | streaming | criterion channel
 03.23 BLACK ORPHEUS (1959) marcel camus | streaming | criterion channel
 

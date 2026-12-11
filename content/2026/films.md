@@ -64,15 +64,15 @@ date TITLE (year) director | format | location | notes
 07.05 EVERYTHING VISIBLE IS EMPTY (1975) toshio matsumoto | [streaming](https://www.youtube.com/watch?v=LY7c2IIzVxw) | youtube
 07.05 MAD GOD (2021) phil tippett | streaming | youtube tv
 07.07 THE BLOODY LADY (1981) viktor kubal | streaming | kanopy
-07.09 BOP SCOTCH (1952) jordan belson | digital | 2220 arts + archives | presented by lightstruck
-07.09 MANDALA (1953) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck
-07.09 SEANCE (1959) jordan belson | digital | 2220 arts + archives | presented by lightstruck
-07.09 RE-ENTRY (1964) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck
-07.09 MOMENTUM (1968) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck
-07.09 COSMOS (1969) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck
-07.09 LIGHT (1973) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck
-07.09 CYCLES (1974) jordan belson, stephen beck | 16mm | 2220 arts + archives | presented by lightstruck
-07.09 UNION (1975) stephen beck | digital | 2220 arts + archives | presented by lightstruck
+07.09 BOP SCOTCH (1952) jordan belson | digital | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 MANDALA (1953) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 SEANCE (1959) jordan belson | digital | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 RE-ENTRY (1964) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 MOMENTUM (1968) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 COSMOS (1969) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 LIGHT (1973) jordan belson | 16mm | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 CYCLES (1974) jordan belson, stephen beck | 16mm | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
+07.09 UNION (1975) stephen beck | digital | 2220 arts + archives | presented by lightstruck · jordan belson: knowledge beyond words, program ii
 07.11 A MOVIE (1958) bruce conner | 16mm | marciano art foundation | recording angel
 07.11 LOOKING FOR MUSHROOMS (1967) bruce conner | 16mm | marciano art foundation | recording angel
 07.11 BREAKAWAY (1967) bruce conner | 16mm | marciano art foundation | recording angel
@@ -138,4 +138,14 @@ date TITLE (year) director | format | location | notes
 11.29 PEKING OPERA BLUES (1986) tsui hark | streaming | criterion channel
 
 12.09 HARD TO BE A GOD (2013) aleksei german | dcp | los feliz 3 *
-12.10 INVOCATION (1982) amy halpern | 16mm | 2220 arts + archives | lightstruck's "the film strip" program
+12.10 INVOCATION (1982) amy halpern | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 AT THE ACADEMY (1974) guy sherwin | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 COLORFILM (1972) standish lawder | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 GRAIN GRAPHICS (1978) dana plays | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 PRIMA MATERIA (2015) charlotte pryce | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 QUIPROQUO (1992) rose lowder | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 NOIR ET BLANC (2006) tacita dean | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 RIVER IN CASTLE (2016) sandy ding | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 STREAM LINE (1976) chris welsby | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 31/75 ASYL (1975) kurt kren | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
+12.10 PNEUMA (1983) nathaniel dorsky | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
