@@ -138,3 +138,4 @@ date TITLE (year) director | format | location | notes
 11.29 PEKING OPERA BLUES (1986) tsui hark | streaming | criterion channel
 
 12.09 HARD TO BE A GOD (2013) aleksei german | dcp | los feliz 3 *
+12.10 INVOCATION (1982) amy halpern | 16mm | 2220 arts + archives | lightstruck's "the film strip" program
