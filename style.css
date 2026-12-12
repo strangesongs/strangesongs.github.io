@@ -758,3 +758,54 @@ section :target {
         animation: none !important;
     }
 }
+
+/* --- tightened ----------------------------------------------------------
+   Less polish: no fades, headings in the masthead's lowercase italic voice,
+   red only for the masthead. */
+body { animation: none; }
+a, a:visited { transition: none; }
+
+/* sidebar: quieter nav (the years keep their usual size) */
+.site-nav li { font-size: 19px; }
+.site-nav .depth-2 { font-size: var(--text-body); }
+
+/* headings in the masthead's voice: lowercase italic, no rule */
+.section-head {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+.section-title,
+.month-heading {
+    font-size: 24px;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--ink);
+}
+.month-heading { font-size: 21px; }
+.section-count,
+.section-count:visited {
+    font-size: var(--text-small);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+}
+
+/* dates and numbers: plain grey, same as venues */
+.entry-date,
+.numbered-list li::before {
+    font-size: var(--text-small);
+    font-weight: 400;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+.bar-fill { border-radius: 0; }
+
+@media (max-width: 768px) {
+    .mobile-nav .mnav-main a { font-size: 17px; font-weight: 400; }
+}
