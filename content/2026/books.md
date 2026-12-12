@@ -56,3 +56,4 @@ TITLE (year) author | notes
 49. THE LESBIAN BODY (1973) monique wittig | translated by david le vay
 50. IN THRALL (1982) jane delynn
 51. AGATE HEAD/STONE SOUP (2026) patricia lockwood
+52. LOVE ME TENDER (2022) constance debré
