@@ -55,3 +55,4 @@ TITLE (year) author | notes
 48. DON JUAN IN THE VILLAGE (1990) jane delynn
 49. THE LESBIAN BODY (1973) monique wittig | translated by david le vay
 50. IN THRALL (1982) jane delynn
+51. AGATE HEAD/STONE SOUP (2026) patricia lockwood
