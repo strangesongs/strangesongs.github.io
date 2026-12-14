@@ -57,3 +57,4 @@ TITLE (year) author | notes
 50. IN THRALL (1982) jane delynn
 51. AGATE HEAD/STONE SOUP (2026) patricia lockwood
 52. LOVE ME TENDER (2022) constance debré
+53. HOW IT FEELS TO BE ALIVE: ENCOUNTERS WITH ART AND OUR SELVES (2026) megan o'grady
