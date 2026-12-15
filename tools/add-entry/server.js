@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
-const { KINDS, EntryError, formatEntry, insertEntry, newFileText, suggestions } = require('./entries');
+const { KINDS, EntryError, formatEntry, insertEntry, newFileText, suggestions, warnings } = require('./entries');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const CONTENT = path.join(REPO, 'content');
@@ -117,7 +117,8 @@ const server = http.createServer(async (req, res) => {
     try {
         const input = await readJson(req);
         if (req.url === '/preview') {
-            try { return send(res, 200, { line: formatEntry(input).line }); } catch (e) { return send(res, 200, { line: '' }); }
+            const warn = warnings(input);
+            try { return send(res, 200, { line: formatEntry(input).line, warnings: warn }); } catch (e) { return send(res, 200, { line: '', warnings: warn }); }
         }
         if (req.url === '/quit') {
             send(res, 200, { ok: true });

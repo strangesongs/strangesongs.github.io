@@ -5,13 +5,13 @@ date: 2025
 
 date PERFORMER | VENUE | NOTES
 
-01.07 LA PHILHARMONIC | walt disney concert hall | chamber music performance of schumann, beach, brahms
-01.17 BROOKLYN RIDER | the wallis | philip glass string quartets
+01.07 LA PHIL CHAMBER MUSIC | walt disney concert hall | pieces by schumann, beach, brahms
+01.17 BROOKLYN RIDER | the wallis | philip glass: string quartets
 01.23 MARY LATTIMORE, WALT MCCLEMENTS | zebulon
 01.31 ESPERANZA SPALDING + MILTON NASCIMENTO | 2220 arts + archives
 
-02.01 MEMORYHOUSE: LA BALLET | the wallis | ballet performance
-02.20 LA PHILHARMONIC | walt disney concert hall | mahler grooves festival: blumine, symphony no. 10: adagio, des knaben wunderhorn
+02.01 LA BALLET: MEMORYHOUSE | the wallis | ballet performance
+02.20 LA PHIL | walt disney concert hall | mahler: blumine, symphony no. 10 (adagio), des knaben wunderhorn; mahler grooves festival
 02.24 FRAIL, URSULA | zebulon
 
 03.17 AVISHAI COHEN QUARTET | pico union project
@@ -24,7 +24,7 @@ date PERFORMER | VENUE | NOTES
 04.16 GREGORY UHLMANN, JOSH JOHNSON, SAM WILKES | barnsdall gallery theater
 04.18 NICO GEORIS, DIVA AND THE PEARLY GATES | 2220 arts + archives
 04.19 ISAIAH MITCHELL | philosophical research society | chöd meditation led by psychedelic sangha, visuals by arik moonhawk roper
-04.22 LA PHILHARMONIC | walt disney concert hall | mendelssohn "string octet, op. 20", neilsen "string quartet no. 1, op. 13", arutiunian, "suite (for clarinet, violin, piano)"
+04.22 LA PHIL | walt disney concert hall | mendelssohn: string octet, op. 20; nielsen: string quartet no. 1, op. 13; arutiunian: suite for clarinet, violin + piano
 04.23 YHWH NAILGUN, MORGAN GARRETT | the echo
 04.26 PHISH | hollywood bowl
 04.30 GODSPEED YOU! BLACK EMPEROR | the bellweather
@@ -44,7 +44,7 @@ date PERFORMER | VENUE | NOTES
 08.20 JEFF PARKER ETA IVTET | lodge room
 
 09.04 ORCUTT SHELLEY MILLER | barnsdall gallery theater
-09.07 TERRY RILEY 90TH BIRTHDAY CELEBRATION w/ BANG ON A CAN ALL-STARS, GYAN RILEY | the ford | with special guests; keyboard study no. 2, a rainbow in curved air, in c
+09.07 TERRY RILEY 90TH BIRTHDAY CELEBRATION w/ BANG ON A CAN ALL-STARS, GYAN RILEY | the ford | terry riley: keyboard study no. 2, a rainbow in curved air, in c; with special guests
 
 10.05 THE SEAGULL: MALIBU | will geer theatricum botanicum | adapted + directed by ellen geer
 10.11 PATRICK SHIROISHI, M. SAGE, ODEYA NINI | 2220 arts + archives

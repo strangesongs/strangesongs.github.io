@@ -16,6 +16,8 @@
     .row { display: grid; grid-template-columns: 1fr 120px; gap: 0 12px; }
     .check { display: flex; gap: 8px; align-items: center; font-size: 16px; }
     .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .warn { font-size: 14px; color: var(--accent); margin: -8px 0 16px; }
+    .warn:empty { display: none; }
     [hidden] { display: none !important; }
     .preview { margin: 20px 0; padding: 12px 14px; min-height: 48px; border-left: 3px solid var(--accent); background: #fafafa; font-size: 16px; overflow-wrap: anywhere; }
     .preview:empty::before { content: 'the line will appear here'; color: var(--muted); font-style: italic; }
@@ -75,11 +77,14 @@
         <label><span class="label">performers</span><input type="text" name="performers">
             <span class="hint">commas between acts · + for people playing together · w/ for guests</span></label>
         <label><span class="label">venue</span><input type="text" name="venue" list="venues"></label>
+        <label><span class="label">program (optional)</span><input type="text" name="program" placeholder="ravel: piano concerto in g; mahler: symphony no. 5">
+            <span class="hint">composer: work · ; between composers · goes first in the notes. one-work concert: ENSEMBLE: WORK in performers, just the composer here</span></label>
     </div>
 
     <label><span class="label">notes (optional)</span><input type="text" name="notes"></label>
 
     <div class="preview" id="preview"></div>
+    <div class="warn" id="warn" role="status"></div>
 
     <div class="actions">
         <button type="submit" id="submit">add + publish</button>
@@ -131,7 +136,10 @@ function showFields() {
 let timer;
 function updatePreview() {
     clearTimeout(timer);
-    timer = setTimeout(() => post('/preview', data()).then(r => { preview.textContent = r.line || ''; }), 120);
+    timer = setTimeout(() => post('/preview', data()).then(r => {
+        preview.textContent = r.line || '';
+        document.getElementById('warn').textContent = (r.warnings || []).join(' ');
+    }), 120);
 }
 
 kind.addEventListener('change', showFields);

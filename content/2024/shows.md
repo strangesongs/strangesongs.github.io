@@ -6,11 +6,11 @@ date: 2024
 date PERFORMER | VENUE | NOTES
 
 01.22 MARY LATTIMORE + STEVE GUNN | zebulon | mary lattimore residency, solo and collaboration sets
-01.26 LA PHILHARMONIC w/ ANNE-SOPHIE MUTTER + PABLO FERRÁNDEZ, CONDUCTOR GUSTAVO DUDAMEL | walt disney concert hall | brahms double concerto and bruckner symphony #1
+01.26 LA PHIL w/ ANNE-SOPHIE MUTTER + PABLO FERRÁNDEZ | walt disney concert hall | brahms: double concerto; bruckner: symphony no. 1; conducted by gustavo dudamel
 
 02.11 ANNA BUTTERSS + BEN LUMSDAINE, JEREMY CUNNINGHAM QUARTET | 2220 arts + archives
 
-03.08 LA PHILHARMONIC w/ MAO FUJITA, CONDUCTOR DOMINGO HINDOYAN | walt disney concert hall | gubaidulina poema-skazka, rachmaninoff piano concerto no. 2 in c minor, op. 18, prokofiev symphony no. 5 in b-flat major, op. 100
+03.08 LA PHIL w/ MAO FUJITA | walt disney concert hall | gubaidulina: poema-skazka; rachmaninoff: piano concerto no. 2 in c minor, op. 18; prokofiev: symphony no. 5 in b-flat major, op. 100; conducted by domingo hindoyan
 03.19 TIMO ANDRES, ANTON BATAGOV, LARA DOWNES, JENNY LIN, MAKI NAMEKAWA | walt disney concert hall | philip glass: the complete etudes, 1-20
 
 04.21 JOSH JOHNSON, JEREMIAH CHIU, DJ ROCIO WYLDEFLOWER CONTRERAS | 2220 arts + archives
@@ -39,6 +39,6 @@ date PERFORMER | VENUE | NOTES
 11.19 FLUORESCE, DUFFY X UHLMANN, WENDY EISENBERG | 2220 arts + archives
 11.29 COCHEMEA, RYAN SAWYER, MATANA ROBERTS, JEFF PARKER | zebulon
 
-12.01 LA PHIL CHAMBER MUSIC: INTIMATE SCHOENBERG: VERKLÄRTE NACHT AND FIRST STRING QUARTET | walt disney concert hall
-12.15 LA PHILHARMONIC: SCHOENBERG'S GURRELIEDER | walt disney concert hall
+12.01 LA PHIL CHAMBER MUSIC: INTIMATE SCHOENBERG | walt disney concert hall | schoenberg: verklärte nacht, string quartet no. 1
+12.15 LA PHIL: GURRELIEDER | walt disney concert hall | schoenberg
 12.17 JEFF PARKER ETA IVTET | zebulon

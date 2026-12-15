@@ -65,9 +65,9 @@ Create `content/YYYY/` with any of `books.md`, `films.md`, `shows.md`, then run 
 The owner adds entries with a small local form instead of editing markdown by hand:
 
 - `cleve add.app` (double-click; built by `make-app.sh`, gitignored because it has this machine's repo path baked in) or `npm run add` starts `server.js`, which opens the form at `http://127.0.0.1:4719`.
-- Pick book / film / show and fill in the fields. The form shows a live preview of the exact line. Datalists suggest formats, recent cinemas/streaming services, and recent venues.
+- Pick book / film / show and fill in the fields. The form shows a live preview of the exact line. For shows, an optional program field goes first in the notes, and the preview warns about instruments or roles in the performer field (`warnings()` in `entries.js`). Datalists suggest formats, recent cinemas/streaming services, and recent venues.
 - On submit, `server.js`: refuses if that content file has uncommitted changes, runs `git pull --ff-only`, inserts the line (dated entries in date order with a blank line between months; books numbered at the end; creates `content/YYYY/<kind>.md` for a new year), then commits **only that file** (`add film: paprika`) and pushes. CI rebuilds the site.
-- All formatting rules live in `entries.js` (`formatEntry`, `insertEntry`) and match the content conventions in this file. If the conventions change, change both.
+- All formatting rules live in `entries.js` (`formatEntry`, `insertEntry`, `warnings`) and match the content conventions in this file. If the conventions change, change both.
 - It listens on 127.0.0.1 only and requires a per-session token on every POST, so other websites can't post to it. It exits after 30 minutes idle or from the form's "done" button.
 - No dependencies beyond Node. `--dry-run` writes the file without touching git, for testing.
 
@@ -125,6 +125,18 @@ The second field is **always the venue** (`streaming` for streamed performances)
 - Never ` / ` or ` | ` between acts, and no trailing "and" in lists. `/` with no spaces is part of a name (`BODY/HEAD`), as is `&` inside a group's name (`MARY HALVORSON & TOMAS FUJIWARA DUO`).
 - The whole performer field is UPPERCASE (except `w/`): `MCCURDY`, not `McCURDY`. Notes are lowercase, including composer names.
 - Lineups go in parentheses: `HEART TRIO (WILLIAM PARKER, COOPER MOORE, HAMID DRAKE)`.
+- Names only in the performer field: no instruments or roles (`VICKI RAY`, not `VICKI RAY, PIANO`).
+
+#### classical, new music, opera
+
+The performer field says **who played**; the music goes in the notes.
+
+- Headline: the ensemble, orchestra or soloist, with featured soloists after ` w/ `. Use `LA PHIL` (not `LA PHILHARMONIC`). If the program has its own name, or the evening is one work, add it after a colon: `WILD UP: THE ODES`, `LA PHIL CHAMBER MUSIC: INTIMATE SCHOENBERG`, `ECHOI: CANTO OSTINATO (VICKI RAY, GLORIA CHENG, SIDNEY HOPSON, TIM FEENEY, JONATHAN HEPFER)`.
+- Notes start with the program, lowercase: `composer: work`, `, ` between works by the same composer, `; ` between composers (`mendelssohn: string octet, op. 20; nielsen: string quartet no. 1, op. 13`). If the work is already in the headline, the notes give just the composer (`simeon ten holt`). If you only know the composers, `pieces by samuel adams, nico muhly`.
+- Then the conductor (`conducted by gustavo dudamel`), then anything else (series, festival, co-presenters, links), all separated by `; `.
+- Opera and other staged works: the work leads (`DIE WALKÜRE ACT 1`), and the notes give the composer, then the company (`wagner; la phil`).
+- A named series, festival or tribute whose performers change can lead instead (`GREEN UMBRELLA NEW MUSIC SERIES`, `MORTON FELDMAN CENTENNIAL MARATHON (…)`), with the program in the notes as above.
+- In "cleve add", the **program** field fills the start of the notes, and the preview warns when the performer field has an instrument or "conductor" in it.
 
 ### abandoned (`content/abandoned.md`)
 

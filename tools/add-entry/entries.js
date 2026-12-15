@@ -72,8 +72,37 @@ function formatEntry(input) {
 
     const performers = upper(field(input.performers, 'Performers', { required: true }));
     const venue = field(input.venue, 'Venue', { required: true }).toLowerCase();
-    const line = `${prefix} ${performers} | ${venue}${notes ? ` | ${notes}` : ''}`;
+    // The program ("composer: work; composer: work") always comes first in the notes.
+    const program = lowerKeepLinks(field(input.program, 'Program'));
+    const allNotes = [program, notes].filter(Boolean).join('; ');
+    const line = `${prefix} ${performers} | ${venue}${allNotes ? ` | ${allNotes}` : ''}`;
     return { kind, listYear: date.year, line };
+}
+
+// Instruments and roles that don't belong in the performer field. Pasting
+// "Vicki Ray, piano / Gloria Cheng, piano" otherwise reads as separate acts.
+const INSTRUMENTS = ['piano', 'pianos', 'violin', 'viola', 'cello', 'bass', 'double bass', 'contrabass', 'flute', 'piccolo',
+    'clarinet', 'bass clarinet', 'oboe', 'english horn', 'bassoon', 'horn', 'french horn', 'trumpet', 'trombone', 'tuba',
+    'harp', 'guitar', 'marimba', 'vibraphone', 'percussion', 'drums', 'voice', 'vocals', 'soprano', 'mezzo-soprano',
+    'alto', 'tenor', 'baritone', 'bass-baritone', 'harpsichord', 'organ', 'saxophone', 'keyboards', 'electronics',
+    'conductor', 'music director', 'artistic director'];
+
+// Words that rarely start a band's name, so "piano gloria cheng" (a pasted
+// lineup that lost its line breaks) is caught but "bass drum of death" isn't.
+const LEADING = ['piano', 'violin', 'viola', 'cello', 'flute', 'clarinet', 'oboe', 'bassoon', 'trumpet', 'trombone',
+    'marimba', 'vibraphone', 'harpsichord', 'saxophone', 'soprano', 'mezzo-soprano', 'baritone', 'percussion', 'conductor'];
+
+// Gentle warnings for the preview; they never block adding the entry.
+function warnings(input) {
+    if (input.kind !== 'show') return [];
+    const parts = String(input.performers || '').toLowerCase().split(/[,+():]|\bw\//).map(s => s.replace(/\s+/g, ' ').trim());
+    const found = new Set();
+    parts.forEach(part => INSTRUMENTS.forEach(word => {
+        if (part === word || (LEADING.includes(word) && part.startsWith(word + ' '))) found.add(word);
+    }));
+    if (!found.size) return [];
+    const words = [...found].map(w => `"${w}"`).join(', ');
+    return [`${words} ${found.size > 1 ? 'look like instruments or roles' : 'looks like an instrument or role'}. performers is names only: leave instruments out, and put a conductor in the notes ("conducted by …").`];
 }
 
 function newFileText(kind, year) {
@@ -144,4 +173,4 @@ function suggestions(contentDir) {
     return { formats: FORMATS, filmPlaces: count('film', 2), venues: count('show', 1) };
 }
 
-module.exports = { KINDS, EntryError, formatEntry, insertEntry, newFileText, suggestions };
+module.exports = { KINDS, EntryError, formatEntry, insertEntry, newFileText, suggestions, warnings };
