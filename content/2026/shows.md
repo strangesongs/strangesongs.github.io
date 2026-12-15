@@ -54,3 +54,5 @@ date PERFORMER | VENUE | NOTES
 10.21 JAFFE / DAHL / REINHART / HAFFNER QUARTET, CHRISTINA WHEELER | 2220 arts and archives
 
 11.22 PIERRE-LAURENT AIMARD | 2220 arts and archives | an afternoon of music and conversation with mark swed
+
+12.14 SIMEON TEN HOLT: CANTO OSTINATO (PERFORMED BY ECHOI: VICKI RAY, PIANO GLORIA CHENG, PIANO SIDNEY HOPSON, MARIMBA TIM FEENEY, VIBRAPHONE JONATHAN HEPFER, VIBRAPHONE) | marciano art foundation | co-presented by maf and monday evening concerts
