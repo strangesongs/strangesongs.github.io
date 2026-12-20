@@ -61,3 +61,4 @@ TITLE (year) author | notes
 54. COMMON TONES: SELECTED INTERVIEWS WITH ARTISTS AND MUSICIANS, 1995–2020 (2021) alan licht
 55. THE ARGONAUTS (2015) maggie nelson
 56. 3 SUMMERS (2016) lisa robertson
+57. THE SONNETS (1963) ted berrigan
