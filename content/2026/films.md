@@ -150,6 +150,7 @@ date TITLE (year) director | format | location | notes
 12.10 31/75 ASYL (1975) kurt kren | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
 12.10 PNEUMA (1983) nathaniel dorsky | 16mm | 2220 arts + archives | presented by lightstruck · the film strip: the 16mm medium as subject
 12.12 TENDER LOVING CARE (2026) mike leigh | dcp | laemmle royal
+12.17 LIVE IN FEAR (1978) rufus butler seder | dcp | ted mann theater @ academy museum
 12.18 SCREAMPLAY (1984) rufus butler seder | 4k | ted mann theater @ academy museum | q & a w/rufus butler seder + elizabeth purcell
 12.19 THE DEVILS (1971) ken russell | dcp | david geffen theater @ academy museum | 4k restoration, nc-17 cut
 12.20 HOLD ME WHILE I'M NAKED (1966) george kuchar | streaming | youtube
