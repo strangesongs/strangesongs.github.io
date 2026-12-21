@@ -158,3 +158,4 @@ date TITLE (year) director | format | location | notes
 12.20 HOLD ME WHILE I'M NAKED (1966) george kuchar | streaming | youtube
 12.20 SHE PUPPET (2001) peggy ahwesh | streaming | ubu web | https://www.ubu.com/film/ahwesh_puppet.html
 12.20 THE THIRD BODY (2007) peggy ahwesh | streaming | ubuweb | https://www.ubu.com/film/ahwesh_third.html
+12.20 BEIRUT OUTTAKES (2007) peggy ahwesh | streaming | ubuweb | https://www.ubu.com/film/ahwesh_beirut.html
