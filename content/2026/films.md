@@ -160,3 +160,4 @@ date TITLE (year) director | format | location | notes
 12.20 THE THIRD BODY (2007) peggy ahwesh | streaming | ubuweb | https://www.ubu.com/film/ahwesh_third.html
 12.20 BEIRUT OUTTAKES (2007) peggy ahwesh | streaming | ubuweb | https://www.ubu.com/film/ahwesh_beirut.html
 12.20 BETHLEHEM (2007) peggy ahwesh | streaming | ubuweb | https://www.ubu.com/film/ahwesh_bethlehem.html
+12.22 CAROL (2015) todd haynes | dcp | roxie theater | "carol day" screening *
