@@ -63,3 +63,4 @@ TITLE (year) author | notes
 56. 3 SUMMERS (2016) lisa robertson
 57. THE SONNETS (1963) ted berrigan
 58. ELECTRA (1979) sophocles | translated by kenneth mcleish
+59. ANTIGONE (1979) sophocles | translated y kenneth mcleish
