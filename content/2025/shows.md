@@ -3,8 +3,6 @@ title: listen
 date: 2025
 ---
 
-date PERFORMER | VENUE | NOTES
-
 01.07 LA PHIL CHAMBER MUSIC | walt disney concert hall | pieces by schumann, beach, brahms
 01.17 BROOKLYN RIDER | the wallis | philip glass: string quartets
 01.23 MARY LATTIMORE, WALT MCCLEMENTS | zebulon

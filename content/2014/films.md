@@ -3,7 +3,6 @@ title: watch
 date: 2014
 ---
 
-date TITLE (year) director | format | location | notes
 * denotes repeat viewing
 
 01.01 THE MAESTRO: KING OF THE COWBOY ARTISTS (1995) les blank

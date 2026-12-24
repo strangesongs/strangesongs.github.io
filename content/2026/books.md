@@ -3,8 +3,6 @@ title: read
 date: 2026
 ---
 
-TITLE (year) author | notes
-
 1. CEREMONY (1977) leslie marmon silko | started 2025
 2. GIRLFRIENDS (2023) emily zhou
 3. THE FAGGOTS & THEIR FRIENDS BETWEEN REVOLUTIONS (1977) larry mitchell

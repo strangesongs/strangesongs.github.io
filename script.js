@@ -1,21 +1,20 @@
 // Year pages hold every section (books, films, shows) on one page. Show the
-// one named in the URL hash (default: the first) and keep the year label,
-// page title and the totals line under the year in sync. Without JavaScript
+// one named in the URL hash (default: the first) and keep the page
+// title and the totals line under the year in sync. Without JavaScript
 // every section simply shows, one after another.
 function updateYearPageView({ scrollToTop = false } = {}) {
-    const yearLabel = document.querySelector('.year-label');
-    const sections = Array.from(document.querySelectorAll('main > section.log[id]'));
-    if (!yearLabel || sections.length === 0) return;
+    const heading = document.querySelector('h1[data-year]');
+    const sections = Array.from(document.querySelectorAll('section.log'));
+    if (!heading || sections.length === 0) return;
 
-    const year = yearLabel.dataset.year || '';
+    const year = heading.dataset.year || '';
     const shown = sections.find(section => section.id === window.location.hash.slice(1)) || sections[0];
     sections.forEach(section => { section.hidden = section !== shown; });
 
     const title = shown.dataset.sectionTitle || shown.id;
-    yearLabel.textContent = `${year} (${title})`;
-    document.title = `cleve - ${title} ${year}`;
-    document.querySelectorAll('.year-totals a').forEach(link => {
-        link.classList.toggle('is-active', link.hash === `#${shown.id}`);
+    document.title = `${document.querySelector('.name').textContent} - ${title} ${year}`;
+    document.querySelectorAll('.totals a').forEach(link => {
+        link.classList.toggle('current', link.hash === `#${shown.id}`);
     });
 
     if (scrollToTop) window.scrollTo(0, 0);
@@ -63,18 +62,18 @@ async function setupOnThisDay() {
     const escape = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const items = [
         ...logged.map(e => ({ y: e.y, html: `<a href="${e.y}.html#${e.s}">${e.t}</a>`
-            + `${e.w ? `<span class="entry-where">${e.w}</span>` : ''}` })),
-        // A photograph is a text link to it on the photo site, with its albums under it.
+            + `${e.w ? ` <span class="where">${e.w}</span>` : ''}` })),
+        // A photograph is a text link to it on the photo site, with its albums.
         ...photos.map(p => {
             const where = (p.tags || []).filter(t => t !== 'cover').map(t => albums.get(t) || t).join(' · ');
             return { y: p.y, html: `<a href="${photoSite}#photo/${encodeURIComponent(p.file)}">photograph</a>`
-                + `<span class="entry-where">${escape(['whatwesee', where].filter(Boolean).join(' · '))}</span>` };
+                + ` <span class="where">${escape(['whatwesee', where].filter(Boolean).join(' · '))}</span>` };
         })
     ].sort((a, b) => b.y - a.y);
 
-    box.querySelector('.otd-date').textContent = `${MONTH_WORDS[month - 1]} ${day}`;
-    box.querySelector('.otd-list').innerHTML = items.map(item =>
-        `<li class="dated"><span class="entry-date">${item.y}</span><span class="entry-body">${item.html}</span></li>`).join('');
+    box.querySelector('h2').textContent = `on this day, ${MONTH_WORDS[month - 1]} ${day}`;
+    box.querySelector('ul').innerHTML = items.map(item =>
+        `<li><span class="date">${item.y}</span><span>${item.html}</span></li>`).join('');
     box.hidden = false;
 }
 

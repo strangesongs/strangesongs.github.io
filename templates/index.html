@@ -15,25 +15,18 @@
         <meta property="og:url" content="<%= canonicalUrl %>">
         <meta name="twitter:card" content="summary">
         <link rel="icon" href="favicon.svg" type="image/svg+xml">
-        <link rel="preload" href="fonts/spectral-regular.woff" as="font" type="font/woff" crossorigin>
         <link rel="stylesheet" href="style.css?v=<%= version %>">
     </head>
     <body>
-        <div class="layout">
-            <aside class="sidebar">
-                <%- sidebar %>
-            </aside>
+        <nav>
+            <%- nav %>
+        </nav>
 
-            <main class="content">
-                <% if (yearLabel) { %>
-                <header>
-                    <p class="year-label" data-year="<%= yearLabel %>"><%= yearLabel %></p>
-                    <% if (yearTotals) { %><p class="year-totals"><%- yearTotals %></p><% } %>
-                </header>
-                <% } %>
-                <%- content %>
-            </main>
-        </div>
+        <main>
+            <% if (heading) { %><h1<% if (year) { %> data-year="<%= year %>"<% } %>><%= heading %></h1><% } %>
+            <% if (totals) { %><p class="totals"><%- totals %></p><% } %>
+            <%- content %>
+        </main>
         <script src="script.js?v=<%= version %>"></script>
     </body>
 </html>

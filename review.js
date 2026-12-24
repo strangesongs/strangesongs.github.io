@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readEntries, analyzeFilm, tally, NOT_A_VENUE, CINEMAS } = require('./stats');
+const { readEntries, analyzeFilm, tally, NOT_A_VENUE, CINEMAS, countTable, monthTable } = require('./stats');
 
 // Same place, spelled differently ("2220 arts and archives"): use the cinema name.
 const placeName = text => { const hit = CINEMAS.find(([re]) => re.test(text)); return hit ? hit[1] : text; };
@@ -108,25 +108,18 @@ function collectReview(contentDir, years, year) {
     };
 }
 
-function renderReview(r, { escapeHtml, plural, markTitle }) {
+function renderReview(r, { escapeHtml, plural }) {
     const { cur } = r;
-    const title = e => markTitle(escapeHtml(e.title));
+    const title = e => escapeHtml(e.title);
     const when = e => (e.month && e.day ? `${MONTH_WORDS[e.month - 1]} ${e.day}` : '');
     // The date column holds MM.DD, as on the year pages; books show a dash.
     const short = e => (e.month && e.day ? `${String(e.month).padStart(2, '0')}.${String(e.day).padStart(2, '0')}` : '—');
     const block = (heading, body, note = '') =>
-        `<section class="stats-block">\n<h2 class="section-title">${heading}</h2>\n${body}${note ? `\n<p class="stats-note">${note}</p>` : ''}\n</section>\n`;
-    const bars = (rows, unit, limit = 8) => {
-        const shown = rows.slice(0, limit);
-        const max = Math.max(1, ...shown.map(([, c]) => c));
-        return `<div class="bars">${shown.map(([label, count]) =>
-            `\n  <div class="bar-row" title="${escapeHtml(`${label}: ${count} ${plural(unit, count)}`)}"><span class="bar-label">${escapeHtml(label)}</span>`
-            + `<span class="bar-track"><span class="bar-fill" style="width:${(count / max * 100).toFixed(1)}%"></span></span>`
-            + `<span class="bar-value">${count}</span></div>`).join('')}\n</div>`;
-    };
-    const list = items => `<ul class="markdown-list dated-list">${items.join('')}\n</ul>`;
-    const item = (label, body, where = '') => `\n  <li class="dated"><span class="entry-date">${escapeHtml(label)}</span>`
-        + `<span class="entry-body">${body}${where ? `<span class="entry-where">${escapeHtml(where)}</span>` : ''}</span></li>`;
+        `<section>\n<h2>${heading}</h2>\n${body}${note ? `\n<p class="note">${note}</p>` : ''}\n</section>\n`;
+    const counts = (rows, limit = 8) => countTable(rows.slice(0, limit), escapeHtml);
+    const list = items => `<ul class="entries">${items.join('')}\n</ul>`;
+    const item = (label, body, where = '') => `\n  <li><span class="date">${escapeHtml(label)}</span>`
+        + `<span>${body}${where ? ` <span class="where">${escapeHtml(where)}</span>` : ''}</span></li>`;
     const link = (e, section) => `<a href="${r.year}.html#${section}">${title(e)}</a>`;
     const count = (n, noun) => `${n} ${plural(noun, n)}`;
 
@@ -142,18 +135,14 @@ function renderReview(r, { escapeHtml, plural, markTitle }) {
     };
     const deltas = [delta('books', 'book'), delta('films', 'film'), delta('shows', 'show')].filter(Boolean);
     const soFar = r.inProgress && r.lastDated ? ` so far, through ${when(r.lastDated)}` : '';
-    let html = `<header><p class="year-label">${r.year} in review</p></header>\n`;
-    html += `<section class="stats-block">\n<p class="stats-lead">${parts.join(', ')}${soFar}.</p>`;
-    if (deltas.length) html += `\n<p class="stats-inline">${deltas.join(' · ')} than ${r.inProgress ? 'all of ' : ''}<a href="review-${r.prev.year}.html">${r.prev.year}</a>.</p>`;
+    let html = `<h1>${r.year} in review</h1>\n`;
+    html += `<section>\n<p>${parts.join(', ')}${soFar}.</p>`;
+    if (deltas.length) html += `\n<p>${deltas.join(' · ')} than ${r.inProgress ? 'all of ' : ''}<a href="review-${r.prev.year}.html">${r.prev.year}</a>.</p>`;
     html += '\n</section>\n';
 
     // Month by month, films and shows side by side.
     const last = r.inProgress && r.lastDated ? r.lastDated.month : 12;
     const months = r.perMonth.slice(0, last);
-    const monthBars = (index, unit) => bars(months.map(m => [m[0], m[index]]), unit, 12).replace('class="bars"', 'class="bars bars-months"');
-    const pair = [];
-    if (cur.films.some(f => f.month)) pair.push(`<div><h3 class="stats-subtitle">films</h3>${monthBars(1, 'film')}</div>`);
-    if (cur.shows.some(s => s.month)) pair.push(`<div><h3 class="stats-subtitle">shows</h3>${monthBars(2, 'show')}</div>`);
     const busiest = (index, noun) => {
         const top = [...months].sort((a, b) => b[index] - a[index])[0];
         return top && top[index] ? `busiest month for ${noun}s: ${MONTH_WORDS[MONTH_WORDS.findIndex(m => m.startsWith(top[0]))]} (${top[index]})` : '';
@@ -167,7 +156,7 @@ function renderReview(r, { escapeHtml, plural, markTitle }) {
         const fmt = t => { const d = new Date(t); return `${MONTH_WORDS[d.getMonth()]} ${d.getDate()}`; };
         notes.push(`longest run: ${r.streak.length} days in a row, ${fmt(r.streak.start)} to ${fmt(r.streak.end)}`);
     }
-    if (pair.length) html += block('month by month', `<div class="stats-pair">${pair.join('\n')}</div>`, notes.filter(Boolean).join('. ') + '.');
+    if (months.length) html += block('month by month', monthTable(months), notes.filter(Boolean).join('. ') + '.');
 
     // Firsts and lasts.
     const bookends = [];
@@ -188,26 +177,26 @@ function renderReview(r, { escapeHtml, plural, markTitle }) {
             const split = [`${r.inCinema} in a cinema`, `${r.streamed} streamed`, `${cur.films.length - r.inCinema - r.streamed} elsewhere`]
                 .filter(s => !s.startsWith('0 elsewhere'));
             html += block('how the films were seen',
-                `<p class="stats-lead">${split.join(', ')}.</p>${r.formats.length ? bars(r.formats, 'film') : ''}`,
+                `<p>${split.join(', ')}.</p>${r.formats.length ? counts(r.formats) : ''}`,
                 r.onFilm ? `${count(r.onFilm, 'film')} projected on actual film (16/35/70mm).` : '');
         }
-        if (r.cinemas.length) html += block('cinemas', bars(r.cinemas, 'film'));
-        if (r.services.length) html += block('streaming', bars(r.services, 'film', 6));
-        if (r.directors.length) html += block('directors, more than once', bars(r.directors, 'film', 10));
+        if (r.cinemas.length) html += block('cinemas', counts(r.cinemas));
+        if (r.services.length) html += block('streaming', counts(r.services, 6));
+        if (r.directors.length) html += block('directors, more than once', counts(r.directors, 10));
         if (r.repeats.length) html += block('watched again', list(r.repeats.map(f => item(short(f), link(f, 'films')))));
     }
 
-    if (r.venues.length) html += block('show venues', bars(r.venues, 'show'));
+    if (r.venues.length) html += block('show venues', counts(r.venues));
     if (r.firstVisits.length) {
-        html += block('first time at', `<p class="stats-inline">${r.firstVisits.map(escapeHtml).join(' · ')}</p>`,
+        html += block('first time at', `<p>${r.firstVisits.map(escapeHtml).join(' · ')}</p>`,
             'cinemas and venues that appear in the log for the first time this year.');
     }
 
     // Books.
     if (cur.books.length) {
         let body = '';
-        if (r.decades.length) body += `<h3 class="stats-subtitle">when they were written</h3>${bars(r.decades, 'book', 20)}`;
-        if (r.authors.length) body += `<h3 class="stats-subtitle">authors, more than once</h3>${bars(r.authors, 'book', 10)}`;
+        if (r.decades.length) body += `<h3>when they were written</h3>${counts(r.decades, 20)}`;
+        if (r.authors.length) body += `<h3>authors, more than once</h3>${counts(r.authors, 10)}`;
         const note = r.oldestBook ? `oldest: ${title(r.oldestBook)}.` : '';
         if (body) html += block('books', body, note);
     }

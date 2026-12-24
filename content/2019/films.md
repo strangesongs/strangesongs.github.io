@@ -3,7 +3,6 @@ title: watch
 date: 2019
 ---
 
-date TITLE (year) director | format | location | notes
 * denotes repeat viewing
 
 1. THE KILLING OF A CHINESE BOOKIE (1976) john cassavetes *

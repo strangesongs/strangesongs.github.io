@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// cleve add: a small local form for adding a book, film or show to the log.
+// add entry: a small local form for adding a book, film or show to the log.
 //
-//   node tools/add-entry/server.js --open     (or: npm run add, or the "cleve add" app)
+//   node tools/add-entry/server.js --open     (or: npm run add, or the "add entry" app)
 //
 // Serves a form on http://127.0.0.1:4719 (this computer only). On submit it
 // pulls, writes the entry into content/YYYY/<kind>.md in the right format and
-// place, commits just that file, and pushes. GitHub Actions then rebuilds the
+// place, commits just that file (plus content/places.md
+// when the place is new), and pushes. GitHub Actions then rebuilds the
 // site. Shuts itself down after 30 minutes idle, or from the "done" button.
 
 const http = require('http');
@@ -13,11 +14,12 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
-const { KINDS, EntryError, formatEntry, insertEntry, newFileText, suggestions, warnings } = require('./entries');
+const { KINDS, EntryError, formatEntry, insertEntry, newFileText, newPlace, warnings, FORMATS } = require('./entries');
+const { PLACES_FILE, readPlaces, addPlace } = require('../../places');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const CONTENT = path.join(REPO, 'content');
-const PORT = Number(process.env.CLEVE_ADD_PORT || 4719);
+const PORT = Number(process.env.ADD_ENTRY_PORT || 4719);
 const URL = `http://127.0.0.1:${PORT}/`;
 const TOKEN = crypto.randomBytes(16).toString('hex');
 const IDLE_MS = 30 * 60 * 1000;
@@ -36,12 +38,16 @@ let busy = false;
 
 async function addEntry(input) {
     const entry = formatEntry(input);
+    const place = newPlace(input); // null when it's already in places.md
     const rel = path.join('content', entry.listYear, KINDS[entry.kind].file);
     const file = path.join(REPO, rel);
+    const files = place ? [rel, path.relative(REPO, PLACES_FILE)] : [rel];
 
     if (!DRY_RUN) {
-        if (await git(['status', '--porcelain', '--', rel])) {
-            throw new EntryError(`${rel} has changes that aren't committed yet. Commit or discard them first, so they don't get pushed by accident.`);
+        for (const f of files) {
+            if (await git(['status', '--porcelain', '--', f])) {
+                throw new EntryError(`${f} has changes that aren't committed yet. Commit or discard them first, so they don't get pushed by accident.`);
+            }
         }
         await git(['pull', '--ff-only', '--quiet']);
     }
@@ -55,12 +61,13 @@ async function addEntry(input) {
     const { text, line } = insertEntry(before, entry);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
+    if (place) fs.writeFileSync(PLACES_FILE, addPlace(fs.readFileSync(PLACES_FILE, 'utf8'), place.kind, place.name));
 
     if (DRY_RUN) return { line, file: rel, pushed: false, note: 'dry run: file written, git skipped' };
 
     const label = (input.title || input.performers || '').toLowerCase().trim();
-    await git(['add', '--', rel]);
-    await git(['commit', '--quiet', '-m', `add ${entry.kind}: ${label}`, '--', rel]);
+    await git(['add', '--', ...files]);
+    await git(['commit', '--quiet', '-m', `add ${entry.kind}: ${label}`, '--', ...files]);
     try {
         await git(['push', '--quiet']);
     } catch (error) {
@@ -69,16 +76,22 @@ async function addEntry(input) {
     return { line, file: rel, pushed: true };
 }
 
+const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
 function page() {
-    const s = suggestions(CONTENT);
-    const options = list => list.map(v => `<option value="${v.replace(/"/g, '&quot;')}">`).join('');
-    const year = new Date().getFullYear();
-    return fs.readFileSync(path.join(__dirname, 'form.html'), 'utf8')
-        .replace('{{TOKEN}}', TOKEN)
-        .replace('{{YEAR}}', String(year))
-        .replace('{{FORMATS}}', options(s.formats))
-        .replace('{{FILM_PLACES}}', options(s.filmPlaces))
-        .replace('{{VENUES}}', options(s.venues));
+    const places = readPlaces();
+    const options = (list, kind = '') => [...list].sort((a, b) => a.localeCompare(b))
+        .map(v => `<option data-kind="${kind}">${escapeHtml(v)}</option>`).join('');
+    const group = (kind, one) => `<optgroup label="${kind}">${options(places[kind], kind)}`
+        + `<option data-kind="${kind}" value="+new">+ new ${one}</option></optgroup>`;
+    const fill = {
+        TOKEN,
+        YEAR: String(new Date().getFullYear()),
+        FORMATS: FORMATS.map(f => `<option>${f}</option>`).join(''),
+        FILM_PLACES: group('websites', 'website') + group('theaters', 'theater') + group('disc labels', 'disc label'),
+        VENUES: options(places['show venues'], 'show venues') + '<option data-kind="show venues" value="+new">+ new venue</option>'
+    };
+    return fs.readFileSync(path.join(__dirname, 'form.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, key) => fill[key]);
 }
 
 function send(res, status, body, type = 'application/json') {
@@ -112,7 +125,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) return send(res, 200, page(), 'text/html');
     if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
-    if (req.headers['x-cleve-token'] !== TOKEN) return send(res, 403, { error: 'This form is out of date. Reload the page.' });
+    if (req.headers['x-form-token'] !== TOKEN) return send(res, 403, { error: 'This form is out of date. Reload the page.' });
 
     try {
         const input = await readJson(req);
@@ -142,7 +155,7 @@ const server = http.createServer(async (req, res) => {
 
 function openForm() {
     if (process.argv.includes('--open') && process.platform === 'darwin') execFile('open', [URL]);
-    else console.log(`cleve add: ${URL}`);
+    else console.log(`add entry: ${URL}`);
 }
 
 server.on('error', error => {

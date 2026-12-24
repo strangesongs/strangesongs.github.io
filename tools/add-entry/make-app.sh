@@ -1,13 +1,13 @@
 #!/bin/bash
-# Builds "cleve add.app", a double-clickable launcher for the add-entry form.
+# Builds "add entry.app", a double-clickable launcher for the add-entry form.
 #   bash tools/add-entry/make-app.sh [destination folder]   (default: this folder)
 # The app has this repo's location baked in; rebuild it if the repo moves.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-REPO_ON_MAC="${CLEVE_REPO:-$REPO}"
+REPO_ON_MAC="${SITE_REPO:-$REPO}"
 DEST="${1:-$HERE}"
-APP="$DEST/cleve add.app"
+APP="$DEST/add entry.app"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -18,9 +18,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>cleve add</string>
-    <key>CFBundleDisplayName</key><string>cleve add</string>
-    <key>CFBundleIdentifier</key><string>io.github.strangesongs.cleve-add</string>
+    <key>CFBundleName</key><string>add entry</string>
+    <key>CFBundleDisplayName</key><string>add entry</string>
+    <key>CFBundleIdentifier</key><string>io.github.strangesongs.add-entry</string>
     <key>CFBundleVersion</key><string>1.0</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleExecutable</key><string>run</string>
@@ -39,7 +39,7 @@ REPO="\$(cd "\$(dirname "\$0")/../../../../.." && pwd)"   # the site folder, whe
 source ~/.zprofile >/dev/null 2>&1
 source ~/.zshrc >/dev/null 2>&1
 export PATH="\$PATH:/opt/homebrew/bin:/usr/local/bin"
-fail() { osascript -e "display alert \"cleve add\" message \"\$1\" as critical" >/dev/null; exit 1; }
+fail() { osascript -e "display alert \"add entry\" message \"\$1\" as critical" >/dev/null; exit 1; }
 command -v node >/dev/null || fail "Couldn't find Node. Install it (e.g. brew install node), then try again."
 cd "\$REPO" 2>/dev/null || fail "Couldn't find the site folder at \$REPO. If it moved, rebuild this app: bash tools/add-entry/make-app.sh"
 exec node tools/add-entry/server.js --open

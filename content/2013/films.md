@@ -3,7 +3,6 @@ title: watch
 date: 2013
 ---
 
-date TITLE (year) director | format | location | notes
 * denotes repeat viewing
 
 1. ONIBABA (1964) kaneto shindo | dvd | criterion

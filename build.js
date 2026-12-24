@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const ejs = require('ejs');
 const { collectStats, renderStats } = require('./stats');
 const { reviewYears, collectReview, renderReview } = require('./review');
+const { filmPlace } = require('./places');
 
 // --- site config -----------------------------------------------------------
 
@@ -11,10 +12,9 @@ const OUT_DIR = 'dist';
 const CONTENT_DIR = 'content';
 const TEMPLATE_PATH = path.join('templates', 'index.html');
 const STATIC_FILES = ['style.css', 'script.js', 'favicon.svg'];
-const FONTS_DIR = 'fonts'; // Spectral, self-hosted (OFL); copied whole into dist/
 
 const SITE_URL = 'https://strangesongs.github.io/';
-const SITE_NAME = 'cleve';
+const SITE_NAME = 'jcrtll'; // shown at the top of every page and in page titles
 const SITE_DESCRIPTION = 'music, photography, small web projects, and a running log of what i read, watch, and listen to.';
 // The address never appears in the HTML as-is: script.js assembles the mailto
 // link from these parts, and without JavaScript the link goes to the about
@@ -28,7 +28,7 @@ const SECTIONS = [
     { name: 'shows', title: 'listen', noun: 'show', verb: 'seen' }
 ];
 
-// Sidebar links, in sidebar order: the site's own pages, plus photography,
+// Links at the top of the page, in order: the site's own pages, plus photography,
 // which goes straight to the portfolio site (same tab, it's a nav item).
 // writing stays out of the nav until WRITING_LINKS has something in it.
 const NAV_PAGES = [
@@ -150,29 +150,6 @@ function insertMonthHeaders(content) {
     return result.join('\n');
 }
 
-// The title (books, films) or performer (shows) at the start of an entry:
-// everything before " (YYYY)", or else before the first " | ". Wrapped in
-// <span class="title"> so it can be set in small caps; the source stays in
-// capitals. Only wrapped when it has no lowercase letters (other than "w/",
-// which gets its own span so it stays lowercase).
-function markTitle(body) {
-    const m = body.match(/^(.+?)(?=\s\(\d{4}\)|\s\|\s|\s\*$|$)/);
-    if (!m) return body;
-    // Ignore what can be lowercase inside a title: "w/", entities, link URLs.
-    const hasLower = text => /[a-z]/.test(text.replace(/ w\/ /g, ' ').replace(/&[a-z]+;/g, '').replace(/\]\([^)]*\)/g, ']'));
-    let title = m[1];
-    // "THE MOMENT OF TRUTH (Il momento della verita)": only the capitals part.
-    if (hasLower(title)) title = (title.match(/^(.+?)(?=\s\()/) || [])[1] || '';
-    if (!title || hasLower(title)) return body;
-    const inner = title.replace(/ w\/ /g, ' <span class="title-lower">w/</span> ');
-    return `<span class="title">${inner}</span>${body.slice(title.length)}`;
-}
-
-// A trailing "*" marks a repeat viewing.
-function markRepeat(body) {
-    return body.replace(/\s*\*$/, ' <span class="repeat" title="repeat viewing">*</span>');
-}
-
 // plainClass: class for plain paragraphs (format lines and notes on log pages).
 function processMarkdown(content, { plainClass = '' } = {}) {
     content = content.replace(/^---[\s\S]*?---\n/, '');
@@ -180,26 +157,24 @@ function processMarkdown(content, { plainClass = '' } = {}) {
     content = insertMonthHeaders(content);
 
     // Headers first so month headings stay on their own lines.
-    content = content.replace(/^### (.+)$/gm, '<h3 class="month-heading">$1</h3>');
+    content = content.replace(/^### (.+)$/gm, '<h3>$1</h3>');
     content = content.replace(/^## (.+)$/gm, (m, text) =>
         `<h2 id="${text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}">${text}</h2>`);
     content = content.replace(/^# (.+)$/gm, '<h1>$1</h1>');
 
-    content = content.replace(/^- (.+)$/gm, (m, body) => `<li class="bullet">${markRepeat(body)}</li>`);
-    content = content.replace(/^\d+\.\s+(.+)$/gm, (m, body) => `<li class="numbered"><span class="entry-body">${markRepeat(markTitle(body))}</span></li>`);
+    content = content.replace(/^- (.+)$/gm, (m, body) => `<li>${body}</li>`);
+    content = content.replace(/^(\d+)\.\s+(.+)$/gm, (m, n, body) => `<li class="entry"><span class="date">${n}.</span><span>${body}</span></li>`);
     content = content.replace(/^(\d{2}\.\d{2})\s+(.+)$/gm, (m, date, body) =>
-        `<li class="dated"><span class="entry-date">${date}</span><span class="entry-body">${markRepeat(markTitle(body))}</span></li>`
+        `<li class="entry"><span class="date">${date}</span><span>${body}</span></li>`
     );
 
     // Blank lines split lists into separate groups.
-    content = content.replace(/(<li class="bullet">.*?<\/li>\n?)+/g, m => `<ul class="markdown-list bullet-list">${m}</ul>`);
-    content = content.replace(/(<li class="numbered">.*?<\/li>\n?)+/g, m => `<ol class="markdown-list numbered-list">${m}</ol>`);
-    content = content.replace(/(<li class="dated">.*?<\/li>\n?)+/g, m => `<ul class="markdown-list dated-list">${m}</ul>`);
+    content = content.replace(/(<li>.*?<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+    content = content.replace(/(<li class="entry">.*?<\/li>\n?)+/g, m => `<ul class="entries">${m}</ul>`).replace(/<li class="entry">/g, '<li>');
 
     content = content.split('\n').map(line => {
         line = line.trim();
         if (line === '' || line.startsWith('<')) return line;
-        if (line.startsWith('* denotes')) return `<p class="addendum">${line}</p>`;
         return plainClass ? `<p class="${plainClass}">${line}</p>` : `<p>${line}</p>`;
     }).join('\n').replace(/\n{3,}/g, '\n\n');
 
@@ -226,17 +201,18 @@ function assetVersion() {
 const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
 const version = assetVersion();
 
-function writePage(fileName, { title, description, sidebar, content, yearLabel = '', yearTotals = '', baseHref = '', noindex = false }) {
+function writePage(fileName, { title, description, nav, content, heading = '', year = '', totals = '', baseHref = '', noindex = false }) {
     const html = ejs.render(template, {
         pageTitle: title ? `${SITE_NAME} - ${title}` : SITE_NAME,
         siteName: SITE_NAME,
         description: description || SITE_DESCRIPTION,
         canonicalUrl: SITE_URL + (fileName === 'index.html' ? '' : fileName),
         version,
-        sidebar,
+        nav,
         content,
-        yearLabel,
-        yearTotals,
+        heading,
+        year,
+        totals,
         baseHref,
         noindex
     });
@@ -256,54 +232,29 @@ function emailLink() {
     return `<a href="about.html#contact" class="email-link" data-user="${EMAIL_USER}" data-domain="${EMAIL_DOMAIN}">email</a>`;
 }
 
-function buildSidebar(years, { currentYear = '', currentPage = '' } = {}) {
+// The links at the top of every page. Pages that belong to the log
+// (years, abandoned, stats) get a second line with every year.
+function buildNav(years, { currentYear = '', currentPage = '' } = {}) {
     const newestFirst = [...years].reverse();
-    const active = isActive => (isActive ? ' class="is-active"' : '');
+    const link = (href, text, isCurrent) => `<a href="${href}"${isCurrent ? ' class="current"' : ''}>${text}</a>`;
+    const inLog = Boolean(currentYear) || currentPage === 'abandoned' || currentPage === 'stats';
 
-    // Desktop: every year is one plain link, always visible. Sections are
-    // switched on the year page itself (the totals line under the year).
-    // Order: about, then the site's own pages and the log, then email.
-    let html = `<p class="masthead"><a href="index.html">${SITE_NAME}</a></p>\n`;
-    html += '<ul class="site-nav">\n';
-    html += `<li class="depth-1"><a href="about.html"${active(currentPage === 'about')}>about</a></li>\n`;
-    navPages().forEach((page, i) => {
-        html += `<li class="depth-1 nav-page${i === 0 ? ' nav-group' : ''}"><a href="${navHref(page)}"${active(currentPage === page.name)}>${page.title}</a></li>\n`;
-    });
-    // The years fold away behind "read watch listen" (a plain <details>, so it
-    // works without JavaScript). Open on any page that belongs to the log.
-    const inLog = currentYear || currentPage === 'abandoned' || currentPage === 'stats';
-    html += `<li class="depth-1 nav-log"><details${inLog ? ' open' : ''}>\n<summary>read watch listen</summary>\n<ul>\n`;
-    newestFirst.forEach(year => {
-        html += `<li class="depth-2"><a href="${year}.html"${active(year === currentYear)}>${year}</a></li>\n`;
-    });
-    html += `<li class="depth-2 nav-extras"><a href="abandoned.html"${active(currentPage === 'abandoned')}>abandoned</a> · <a href="stats.html"${active(currentPage === 'stats')}>stats</a></li>\n`;
-    html += '</ul>\n</details></li>\n';
+    const main = [
+        link('about.html', 'about', currentPage === 'about'),
+        ...navPages().map(page => link(navHref(page), page.title, currentPage === page.name)),
+        link(`${newestFirst[0]}.html`, 'read watch listen', inLog),
+        emailLink()
+    ];
+    let html = `<p><a class="name" href="index.html">${SITE_NAME}</a></p>\n<p>${main.join('\n')}</p>`;
 
-    html += `<li class="depth-1 nav-footer">${emailLink()}</li>\n`;
-    html += '</ul>\n';
-
-    // Phones: the same links as wrapping rows of text, with the years folded
-    // behind "read watch listen" like the desktop sidebar.
-    html += '\n<nav class="mobile-nav">';
-    html += '\n  <div class="mnav-row mnav-main">';
-    html += `\n    <a href="about.html"${active(currentPage === 'about')}>about</a>`;
-    navPages().forEach(page => {
-        html += `\n    <a href="${navHref(page)}"${active(currentPage === page.name)}>${page.title}</a>`;
-    });
-    html += `\n    ${emailLink()}`;
-    html += '\n  </div>';
-    html += `\n  <details class="mnav-log"${inLog ? ' open' : ''}>`;
-    html += '\n  <summary>read watch listen</summary>';
-    html += '\n  <div class="mnav-row mnav-years">';
-    newestFirst.forEach(year => {
-        html += `\n    <a href="${year}.html"${active(year === currentYear)}>${year}</a>`;
-    });
-    html += `\n    <a href="abandoned.html" class="mnav-extra${currentPage === 'abandoned' ? ' is-active' : ''}">abandoned</a>`;
-    html += `\n    <a href="stats.html" class="mnav-extra${currentPage === 'stats' ? ' is-active' : ''}">stats</a>`;
-    html += '\n  </div>';
-    html += '\n  </details>';
-    html += '\n</nav>';
-
+    if (inLog) {
+        const log = [
+            ...newestFirst.map(year => link(`${year}.html`, year, year === currentYear)),
+            link('abandoned.html', 'abandoned', currentPage === 'abandoned'),
+            link('stats.html', 'stats', currentPage === 'stats')
+        ];
+        html += `\n<p>${log.join('\n')}</p>`;
+    }
     return html;
 }
 
@@ -319,56 +270,57 @@ function buildYear(year, years) {
         counts.push(`${count} ${plural(section.noun, count)} ${section.verb}`);
         totals.push(`<a href="#${section.name}">${count} ${plural(section.noun, count)}</a>`);
 
-        content += `<section id="${section.name}" class="log ${section.name}" data-section-title="${section.title}">\n`;
+        content += `<section id="${section.name}" class="log" data-section-title="${section.title}">\n`;
         content += `    <h2>${section.title}</h2>\n`;
-        content += `    ${processMarkdown(raw, { plainClass: 'meta' })}\n`;
+        content += `    ${processMarkdown(raw, { plainClass: 'note' })}\n`;
         content += `</section>\n`;
     });
 
     writePage(`${year}.html`, {
         title: year,
         description: `${year}: ${counts.join(', ')}.`,
-        sidebar: buildSidebar(years, { currentYear: year }),
+        nav: buildNav(years, { currentYear: year }),
         content,
-        yearLabel: year,
-        yearTotals: totals.join(' · ')
+        heading: year,
+        year,
+        totals: totals.join(' · ')
     });
 }
 
-function buildSimplePage(name, years, { title, description, sectionAttrs, heading, plainClass }) {
+function buildSimplePage(name, years, { title, description, plainClass }) {
     const filePath = path.join(CONTENT_DIR, `${name}.md`);
     const body = fs.existsSync(filePath)
         ? processMarkdown(fs.readFileSync(filePath, 'utf8'), { plainClass })
         : '<p>coming soon</p>';
-    const headingHtml = heading ? `\n    <h2>${heading}</h2>` : '';
-
+    
     writePage(`${name}.html`, {
         title,
         description,
-        sidebar: buildSidebar(years, { currentPage: name }),
-        content: `<section ${sectionAttrs}>${headingHtml}\n    ${body}\n</section>`
+        nav: buildNav(years, { currentPage: name }),
+        heading: title,
+        content: `<section>\n    ${body}\n</section>`
     });
 }
 
-// A page listing outside links (music, projects, writing), each with its note under it.
+// A page listing outside links (music, projects, writing), each with its note.
 // An optional content/<name>.md is shown above the list.
 function buildLinkPage(name, years, { title, description, links }) {
     const introPath = path.join(CONTENT_DIR, `${name}.md`);
     const intro = fs.existsSync(introPath) ? processMarkdown(fs.readFileSync(introPath, 'utf8')) + '\n' : '';
     const items = links.map(link => {
-        // Under the name: the note, then where the link goes.
+        // After the name: the note, then where the link goes.
         const domain = link.external ? link.href.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
         const where = [link.note, domain].filter(Boolean).map(escapeHtml).join(' · ');
-        return `\n        <li><a href="${link.href}"${externalAttr(link)}><span class="link-title">${link.title}</span>`
-            + `${where ? `<span class="entry-where">${where}</span>` : ''}</a></li>`;
+        return `\n        <li><a href="${link.href}"${externalAttr(link)}>${link.title}</a>`
+            + `${where ? ` <span class="where">${where}</span>` : ''}</li>`;
     }).join('');
 
     writePage(`${name}.html`, {
         title,
         description,
-        sidebar: buildSidebar(years, { currentPage: name }),
-        yearLabel: title,
-        content: `<section class="link-page">\n    ${intro}${items ? `<ul class="markdown-list link-list">${items}\n    </ul>` : ''}\n</section>`
+        nav: buildNav(years, { currentPage: name }),
+        heading: title,
+        content: `<section>\n    ${intro}${items ? `<ul>${items}\n    </ul>` : ''}\n</section>`
     });
 }
 
@@ -403,7 +355,7 @@ function recentEntries(years, section, count) {
 
 const HOME_SECTIONS = [
     { section: SECTIONS[0], title: 'recently read', where: () => '' },
-    { section: SECTIONS[1], title: 'recently watched', where: entry => entry.fields[2] || entry.fields[1] || '' },
+    { section: SECTIONS[1], title: 'recently watched', where: entry => filmPlace(entry.fields) },
     { section: SECTIONS[2], title: 'recently heard', where: entry => entry.fields[1] || '' }
 ];
 
@@ -417,34 +369,33 @@ function buildHome(years) {
 
         const latestYear = entries[0].year;
         const count = countEntries(fs.readFileSync(path.join(CONTENT_DIR, latestYear, `${section.name}.md`), 'utf8'));
-        content += `<section class="home-log ${section.name}">\n  <div class="section-head"><h2 class="section-title">${title}</h2>`;
-        content += `<a class="section-count" href="${latestYear}.html#${section.name}">${count} ${plural(section.noun, count)} in ${latestYear}</a></div>\n`;
-        content += '  <ul class="markdown-list dated-list">';
+        content += `<section>\n  <h2>${title}</h2>\n`;
+        content += '  <ul class="entries">';
         entries.forEach(entry => {
             // Dated entries show MM.DD (plus the year when it isn't the current one);
             // books have no dates, so they show their list number, as on the year page.
             const date = entry.month
                 ? `${entry.month}.${entry.day}${entry.year !== newestYear ? `.${entry.year.slice(2)}` : ''}`
-                : entry.number ? `[${entry.number.padStart(2, '0')}]` : entry.year;
+                : entry.number ? `${entry.number}.` : entry.year;
             const place = where(entry);
-            content += `\n    <li class="dated"><span class="entry-date">${escapeHtml(date)}</span>`;
-            content += `<span class="entry-body"><a href="${entry.year}.html#${section.name}">${markTitle(escapeHtml(entry.main))}</a>`;
-            if (place) content += `<span class="entry-where">${escapeHtml(place)}</span>`;
+            content += `\n    <li><span class="date">${escapeHtml(date)}</span>`;
+            content += `<span>${escapeHtml(entry.main)}`;
+            if (place) content += ` <span class="where">${escapeHtml(place)}</span>`;
             content += '</span></li>';
         });
         content += '\n  </ul>\n';
-        content += '</section>\n';
+        content += `  <p><a href="${latestYear}.html#${section.name}">all ${count} ${plural(section.noun, count)} in ${latestYear}</a></p>\n</section>\n`;
     });
 
     // Filled in by script.js from onthisday.json and the photo site's
     // photos.json, using the visitor's own date. Hidden without JavaScript
     // or when nothing matches.
-    content += `<section class="home-log on-this-day" id="on-this-day" hidden data-photos="${PHOTO_SITE}">\n`;
-    content += '  <div class="section-head"><h2 class="section-title">on this day</h2><span class="section-count otd-date"></span></div>\n';
-    content += '  <ul class="markdown-list dated-list otd-list"></ul>\n';
+    content += `<section id="on-this-day" hidden data-photos="${PHOTO_SITE}">\n`;
+    content += '  <h2>on this day</h2>\n';
+    content += '  <ul class="entries"></ul>\n';
     content += '</section>\n';
 
-    writePage('index.html', { sidebar: buildSidebar(years), content });
+    writePage('index.html', { nav: buildNav(years), content });
 }
 
 // Every dated film and show, for the homepage's "on this day". Books have no
@@ -458,10 +409,10 @@ function buildOnThisDay(years) {
             fs.readFileSync(file, 'utf8').split('\n').map(line => line.trim()).forEach(line => {
                 if (!/^\d{2}\.\d{2}\s/.test(line)) return;
                 const entry = parseEntry(line);
-                const where = section.name === 'films' ? (entry.fields[2] || entry.fields[1] || '') : (entry.fields[1] || '');
+                const where = section.name === 'films' ? filmPlace(entry.fields) : (entry.fields[1] || '');
                 entries.push({
                     y: Number(year), m: Number(entry.month), d: Number(entry.day), s: section.name,
-                    t: markTitle(escapeHtml(entry.main)), w: escapeHtml(where)
+                    t: escapeHtml(entry.main), w: escapeHtml(where)
                 });
             });
         });
@@ -473,13 +424,13 @@ function buildOnThisDay(years) {
 function buildStats(years, reviewed = []) {
     const stats = collectStats(CONTENT_DIR, years);
     const reviewLinks = reviewed.length
-        ? `<p class="stats-inline review-links">year in review: ${[...reviewed].reverse().map(y => `<a href="review-${y}.html">${y}</a>`).join(' · ')}</p>\n`
+        ? `<p>year in review: ${[...reviewed].reverse().map(y => `<a href="review-${y}.html">${y}</a>`).join(' · ')}</p>\n`
         : '';
     writePage('stats.html', {
         title: 'stats',
         description: `${stats.allFilms.length} films, ${stats.allShows.length} shows and counting: formats, cinemas, venues and directors.`,
-        sidebar: buildSidebar(years, { currentPage: 'stats' }),
-        content: `<div class="stats">\n${renderStats(stats, { escapeHtml, plural }).replace('</header>', `</header>\n${reviewLinks}`)}</div>`
+        nav: buildNav(years, { currentPage: 'stats' }),
+        content: renderStats(stats, { escapeHtml, plural }).replace('</h1>', `</h1>\n${reviewLinks}`)
     });
 }
 
@@ -491,8 +442,8 @@ function buildReviews(years) {
         writePage(`review-${year}.html`, {
             title: `${year} in review`,
             description: `${year} in review: months, cinemas, venues, directors and books.`,
-            sidebar: buildSidebar(years, { currentPage: 'stats' }),
-            content: `<div class="stats review">\n${renderReview(review, { escapeHtml, plural, markTitle })}</div>`
+            nav: buildNav(years, { currentPage: 'stats' }),
+            content: renderReview(review, { escapeHtml, plural })
         });
     });
     return reviewed;
@@ -506,10 +457,10 @@ function buildNotFound(years) {
         description: 'page not found.',
         baseHref: '/',
         noindex: true,
-        sidebar: buildSidebar(years),
-        content: `<section class="intro not-found">
+        nav: buildNav(years),
+        content: `<section>
     <p>nothing here.</p>
-    <p class="not-found-links"><a href="index.html">home</a> · <a href="${years[years.length - 1]}.html">${years[years.length - 1]}</a> · <a href="stats.html">stats</a> · <a href="about.html">about</a></p>
+    <p><a href="index.html">home</a> · <a href="${years[years.length - 1]}.html">${years[years.length - 1]}</a> · <a href="stats.html">stats</a> · <a href="about.html">about</a></p>
 </section>`
     });
 }
@@ -550,22 +501,18 @@ function build() {
     fs.mkdirSync(OUT_DIR, { recursive: true });
 
     STATIC_FILES.forEach(file => fs.copyFileSync(file, path.join(OUT_DIR, file)));
-    fs.cpSync(FONTS_DIR, path.join(OUT_DIR, FONTS_DIR), { recursive: true });
 
     const years = discoverYears();
     years.forEach(year => buildYear(year, years));
 
     buildSimplePage('about', years, {
         title: 'about',
-        description: SITE_DESCRIPTION,
-        sectionAttrs: 'class="about"'
+        description: SITE_DESCRIPTION
     });
     buildSimplePage('abandoned', years, {
         title: 'abandoned',
         description: 'books and films i gave up on before finishing.',
-        sectionAttrs: 'id="abandoned" class="log abandoned" data-section-title="abandoned"',
-        heading: 'abandoned',
-        plainClass: 'meta'
+        plainClass: 'note'
     });
 
     buildLinkPage('music', years, {

@@ -3,8 +3,6 @@ title: listen
 date: 2024
 ---
 
-date PERFORMER | VENUE | NOTES
-
 01.22 MARY LATTIMORE + STEVE GUNN | zebulon | mary lattimore residency, solo and collaboration sets
 01.26 LA PHIL w/ ANNE-SOPHIE MUTTER + PABLO FERRÁNDEZ | walt disney concert hall | brahms: double concerto; bruckner: symphony no. 1; conducted by gustavo dudamel
 

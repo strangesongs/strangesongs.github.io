@@ -3,7 +3,6 @@ title: watch
 date: 2010
 ---
 
-date TITLE (year) director | format | location | notes
 * denotes repeat viewing
 
 1. RUN, FAT BOY, RUN (2007) david schwimmer

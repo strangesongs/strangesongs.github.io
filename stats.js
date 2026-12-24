@@ -2,8 +2,8 @@
 //
 // Older years record format and location inconsistently (2010/2014 have
 // neither; 2013 sometimes puts a country in the format slot), so formats,
-// cinemas and streaming services are recognized by name in any field rather
-// than by field position.
+// cinemas and websites are recognized by name in any field. Websites and
+// theaters come from content/places.md; CINEMAS below only merges spellings.
 
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +12,7 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 
 // First field (left to right) that matches any rule decides the format.
 const FORMATS = [
-    ['streaming', /streaming|netflix|hulu|amazon prime|youtube|criterion channel|kanopy|mubi|vimeo|apple tv/],
+    ['streaming', /streaming/],
     ['70mm', /\b70 ?mm\b/],
     ['35mm', /\b35 ?mm\b/],
     ['16mm', /\b16 ?mm\b/],
@@ -45,22 +45,15 @@ const CINEMAS = [
     [/ucla/, 'ucla film archive']
 ];
 
-const SERVICES = [
-    [/criterion channel/, 'criterion channel'],
-    [/kanopy/, 'kanopy'],
-    [/mubi/, 'mubi'],
-    [/youtube/, 'youtube'],
-    [/netflix/, 'netflix'],
-    [/hulu/, 'hulu'],
-    [/apple tv/, 'apple tv'],
-    [/vimeo/, 'vimeo'],
-    [/amazon/, 'amazon prime'],
-    [/night flight/, 'night flight plus'],
-    [/ok\.ru/, 'ok.ru'],
-    [/yesmovies/, 'yesmovies'],
-    [/light ?cone/, 'light cone'],
-    [/flight/, 'in-flight']
-];
+const { readPlaces } = require('./places');
+const PLACES = readPlaces();
+
+// The website a field names, if any. Flights are counted together.
+function serviceIn(field) {
+    if (/ flight$/.test(field)) return 'in-flight';
+    if (/^hulu/.test(field)) return 'hulu';
+    return PLACES.websites.includes(field) ? field : null;
+}
 
 const NOT_A_VENUE = /^(streaming|couch tour)$/;
 
@@ -88,17 +81,18 @@ function analyzeFilm(entry) {
     let format = null;
     for (const field of entry.extra) {
         format = match(FORMATS.map(([name, re]) => [re, name]), field);
+        if (!format && serviceIn(field)) format = 'streaming';
         if (format) break;
     }
     let cinema = null;
     for (const field of entry.extra) {
-        cinema = match(CINEMAS, field);
+        cinema = match(CINEMAS, field) || (PLACES.theaters.includes(field) ? field : null);
         if (cinema) break;
     }
     let service = null;
     if (format === 'streaming') {
         for (const field of entry.extra) {
-            service = match(SERVICES, field) || (field === 'criterion' ? 'criterion channel' : null);
+            service = serviceIn(field);
             if (service) break;
         }
         service = service || 'unspecified';
@@ -153,20 +147,20 @@ function collectStats(contentDir, years) {
 
 // --- rendering -------------------------------------------------------------
 
+// A two-column table: name, count.
+function countTable(rows, escapeHtml) {
+    return `<table>\n${rows.map(([label, count]) => `<tr><th>${escapeHtml(label)}</th><td>${count}</td></tr>`).join('\n')}\n</table>`;
+}
+
+function monthTable(rows) {
+    return `<table>\n<tr><th></th><td>films</td><td>shows</td></tr>\n${rows.map(([month, films, shows]) =>
+        `<tr><th>${month}</th><td>${films}</td><td>${shows}</td></tr>`).join('\n')}\n</table>`;
+}
+
 function renderStats(stats, { escapeHtml, plural }) {
-    const bars = (rows, { limit = 10, unit = '' } = {}) => {
-        const shown = rows.slice(0, limit);
-        const max = Math.max(1, ...shown.map(([, count]) => count));
-        return `<div class="bars">${shown.map(([label, count]) => {
-            const width = (count / max * 100).toFixed(1);
-            const tip = `${label}: ${count}${unit ? ' ' + plural(unit, count) : ''}`;
-            return `\n  <div class="bar-row" title="${escapeHtml(tip)}"><span class="bar-label">${escapeHtml(label)}</span>`
-                + `<span class="bar-track"><span class="bar-fill" style="width:${width}%"></span></span>`
-                + `<span class="bar-value">${count}</span></div>`;
-        }).join('')}\n</div>`;
-    };
     const block = (title, body, note = '') =>
-        `<section class="stats-block">\n<h2 class="section-title">${title}</h2>\n${body}${note ? `\n<p class="stats-note">${note}</p>` : ''}\n</section>\n`;
+        `<section>\n<h2>${title}</h2>\n${body}${note ? `\n<p class="note">${note}</p>` : ''}\n</section>\n`;
+    const counts = (rows, limit = 10) => countTable(rows.slice(0, limit), escapeHtml);
 
     // Totals by year
     const cell = (has, list) => (has ? String(list.length) : '—');
@@ -180,7 +174,7 @@ function renderStats(stats, { escapeHtml, plural }) {
     ).join('\n');
     const total = key => stats.perYear.reduce((sum, y) => sum + y[key].length, 0);
     const allCinema = stats.allFilms.filter(f => f.inCinema).length;
-    const table = `<table class="stats-table">
+    const table = `<table>
 <thead><tr><th scope="col">year</th><th scope="col">books</th><th scope="col">films</th><th scope="col">in a cinema</th><th scope="col">shows</th></tr></thead>
 <tbody>
 ${rows}
@@ -193,19 +187,8 @@ ${rows}
     const my = stats.monthYear;
     if (my) {
         const last = Math.max(...[...my.films, ...my.shows].map(e => e.month || 0));
-        const byMonth = list => MONTHS.slice(0, last).map((name, i) => [name, list.filter(e => e.month === i + 1).length]);
-        const monthBars = (list, unit) => {
-            const rows = byMonth(list); // calendar order, not sorted
-            const max = Math.max(1, ...rows.map(([, c]) => c));
-            return `<div class="bars bars-months">${rows.map(([label, count]) =>
-                `\n  <div class="bar-row" title="${label} ${my.year}: ${count} ${plural(unit, count)}"><span class="bar-label">${label}</span>`
-                + `<span class="bar-track"><span class="bar-fill" style="width:${(count / max * 100).toFixed(1)}%"></span></span>`
-                + `<span class="bar-value">${count}</span></div>`).join('')}\n</div>`;
-        };
-        const parts = [];
-        if (my.hasFilms) parts.push(`<div><h3 class="stats-subtitle">films</h3>${monthBars(my.films, 'film')}</div>`);
-        if (my.hasShows) parts.push(`<div><h3 class="stats-subtitle">shows</h3>${monthBars(my.shows, 'show')}</div>`);
-        months = block(`${my.year} by month`, `<div class="stats-pair">${parts.join('\n')}</div>`);
+        months = block(`${my.year} by month`, monthTable(MONTHS.slice(0, last).map((name, i) => [name,
+            my.films.filter(e => e.month === i + 1).length, my.shows.filter(e => e.month === i + 1).length])));
     }
 
     // Repeat viewings
@@ -213,20 +196,20 @@ ${rows}
         .map(y => [y.year, y.films.filter(f => f.repeat).length])
         .filter(([, count]) => count > 0);
     const repeatTotal = repeatYears.reduce((sum, [, c]) => sum + c, 0);
-    const repeats = `<p class="stats-lead">${repeatTotal} ${plural('film', repeatTotal)} watched again</p>`
-        + `<p class="stats-inline">${repeatYears.map(([y, c]) => `<a href="${y}.html#films">${y}</a> ${c}`).join(' · ')}</p>`;
+    const repeats = `<p>${repeatTotal} ${plural('film', repeatTotal)} watched again</p>`
+        + `<p>${repeatYears.map(([y, c]) => `<a href="${y}.html#films">${y}</a> ${c}`).join(' · ')}</p>`;
 
     const shownOnFilm = stats.allFilms.filter(f => ['70mm', '35mm', '16mm'].includes(f.format)).length;
 
-    return `<header><p class="year-label">stats</p></header>
+    return `<h1>stats</h1>
 ${block('totals by year', table, '"in a cinema" counts films with a cinema named, shown on dcp or film, or marked as a screening; — means no format or location was recorded that year.')}
 ${months}
-${block('films by format', bars(stats.formats, { unit: 'film' }), `format recorded for ${stats.formatRecorded} of ${stats.allFilms.length} films. ${shownOnFilm} seen on actual film (16/35/70mm).`)}
-${block('cinemas', bars(stats.cinemas, { unit: 'film' }))}
-${block('streaming', bars(stats.services, { limit: 8, unit: 'film' }))}
-${block('show venues', bars(stats.showVenues, { unit: 'show' }))}
-${block('most-watched directors', bars(stats.directors, { unit: 'film' }), 'counts every viewing, including repeats.')}
+${block('films by format', counts(stats.formats), `format recorded for ${stats.formatRecorded} of ${stats.allFilms.length} films. ${shownOnFilm} seen on actual film (16/35/70mm).`)}
+${block('cinemas', counts(stats.cinemas))}
+${block('streaming', counts(stats.services))}
+${block('show venues', counts(stats.showVenues))}
+${block('most-watched directors', counts(stats.directors), 'counts every viewing, including repeats.')}
 ${block('repeat viewings', repeats)}`.replace(/\n{3,}/g, '\n\n');
 }
 
-module.exports = { collectStats, renderStats, readEntries, analyzeFilm, tally, NOT_A_VENUE, MONTHS, CINEMAS };
+module.exports = { collectStats, renderStats, readEntries, analyzeFilm, tally, NOT_A_VENUE, CINEMAS, countTable, monthTable };

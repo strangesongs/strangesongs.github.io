@@ -1,16 +1,16 @@
 // Formatting and insertion rules for new log entries. Shared by the add-entry
 // server and its tests; mirrors the content format documented in CLAUDE.md.
 
-const fs = require('fs');
-const path = require('path');
+const { readPlaces } = require('../../places');
 
 const KINDS = {
-    book: { file: 'books.md', title: 'read', header: 'TITLE (year) author | notes' },
-    film: { file: 'films.md', title: 'watch', header: 'date TITLE (year) director | format | location | notes\n* denotes repeat viewing' },
-    show: { file: 'shows.md', title: 'listen', header: 'date PERFORMER | VENUE | NOTES' }
+    book: { file: 'books.md', title: 'read' },
+    film: { file: 'films.md', title: 'watch', header: '* denotes repeat viewing' },
+    show: { file: 'shows.md', title: 'listen' }
 };
 
-const FORMATS = ['dcp', '35mm', '16mm', '70mm', '4k restoration', 'digital', 'streaming', 'blu-ray', 'dvd'];
+// Only for theaters and discs. Anything online is just the website.
+const FORMATS = ['dcp', '35mm', '16mm', '70mm', '4k', '4k restoration', '3d', 'digital', 'blu-ray', 'dvd'];
 
 class EntryError extends Error {}
 
@@ -30,6 +30,14 @@ function lowerKeepLinks(text) {
 // Performer/title fields are uppercase; "w/" (guests) stays lowercase with spaces.
 function upper(text) {
     return text.toUpperCase().replace(/\s*\bW\/\s*/g, ' w/ ').trim();
+}
+
+// A web address, safe to put inside a markdown link.
+function link(value) {
+    const url = String(value || '').trim();
+    if (!url) return '';
+    if (!/^https?:\/\/\S+$/i.test(url)) throw new EntryError('The link should start with http:// or https://.');
+    return url.replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/\|/g, '%7C');
 }
 
 function parseDate(value) {
@@ -63,15 +71,21 @@ function formatEntry(input) {
         const year = field(input.year, 'Year', { required: true });
         if (!/^\d{4}$/.test(year)) throw new EntryError('Year should be four digits.');
         const director = field(input.director, 'Director', { required: true }).toLowerCase();
-        const format = field(input.format, 'Format', { required: true }).toLowerCase();
-        const location = field(input.location, 'Where', { required: true }).toLowerCase();
+        const place = field(input.place, 'Where', { required: true }).toLowerCase();
+        let seen;
+        if (input.placeKind === 'websites') {
+            const url = link(input.link);
+            seen = url ? `[${place}](${url})` : place;
+        } else {
+            seen = `${field(input.format, 'Format', { required: true }).toLowerCase()} | ${place}`;
+        }
         const repeat = input.repeat ? ' *' : '';
-        const line = `${prefix} ${title} (${year}) ${director} | ${format} | ${location}${notes ? ` | ${notes}` : ''}${repeat}`;
+        const line = `${prefix} ${title} (${year}) ${director} | ${seen}${notes ? ` | ${notes}` : ''}${repeat}`;
         return { kind, listYear: date.year, line };
     }
 
     const performers = upper(field(input.performers, 'Performers', { required: true }));
-    const venue = field(input.venue, 'Venue', { required: true }).toLowerCase();
+    const venue = field(input.place, 'Venue', { required: true }).toLowerCase();
     // The program ("composer: work; composer: work") always comes first in the notes.
     const program = lowerKeepLinks(field(input.program, 'Program'));
     const allNotes = [program, notes].filter(Boolean).join('; ');
@@ -107,7 +121,7 @@ function warnings(input) {
 
 function newFileText(kind, year) {
     const k = KINDS[kind];
-    return `---\ntitle: ${k.title}\ndate: ${year}\n---\n\n${k.header}\n\n`;
+    return `---\ntitle: ${k.title}\ndate: ${year}\n---\n\n${k.header ? `${k.header}\n\n` : ''}`;
 }
 
 const DATED = /^(\d{2})\.(\d{2})\s/;
@@ -154,23 +168,14 @@ function insertEntry(text, entry) {
     return { text: lines.join('\n') + '\n', line: entry.line };
 }
 
-// Suggestions for the form: formats, and the places used most in recent years.
-function suggestions(contentDir) {
-    const years = fs.readdirSync(contentDir).filter(n => /^\d{4}$/.test(n)).sort().slice(-3);
-    const count = (kind, fieldIndex) => {
-        const tally = new Map();
-        years.forEach(year => {
-            const file = path.join(contentDir, year, KINDS[kind].file);
-            if (!fs.existsSync(file)) return;
-            fs.readFileSync(file, 'utf8').split('\n').forEach(line => {
-                if (!DATED.test(line)) return;
-                const value = (line.replace(/\s*\*$/, '').split('|')[fieldIndex] || '').trim();
-                if (value && !value.includes('](')) tally.set(value, (tally.get(value) || 0) + 1);
-            });
-        });
-        return [...tally.entries()].sort((a, b) => b[1] - a[1]).map(([v]) => v).slice(0, 60);
-    };
-    return { formats: FORMATS, filmPlaces: count('film', 2), venues: count('show', 1) };
+// The place typed or picked in the form, if it isn't in content/places.md yet.
+function newPlace(input) {
+    if (input.kind !== 'film' && input.kind !== 'show') return null;
+    const kind = input.kind === 'show' ? 'show venues' : input.placeKind;
+    const known = readPlaces()[kind];
+    if (!known || (input.kind === 'film' && kind === 'show venues')) throw new EntryError('Pick where you saw it.');
+    const name = field(input.place, 'Where', { required: true }).toLowerCase();
+    return known.includes(name) ? null : { kind, name };
 }
 
-module.exports = { KINDS, EntryError, formatEntry, insertEntry, newFileText, suggestions, warnings };
+module.exports = { KINDS, FORMATS, EntryError, formatEntry, insertEntry, newFileText, newPlace, warnings };

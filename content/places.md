@@ -1,0 +1,106 @@
+places offered in the "add entry" dropdowns, one per line. edit freely.
+new ones added in the form are appended here. this file isn't published.
+
+## websites
+- amazon prime
+- apple tv
+- criterion channel
+- delta flight
+- hulu
+- kanopy
+- latam flight
+- light cone
+- mubi
+- netflix
+- night flight plus
+- ok.ru
+- ubuweb
+- united flight
+- vimeo
+- yesmovies.ag
+- youtube
+- youtube tv
+
+## theaters
+- 2220 arts + archives
+- academy museum
+- aero theater
+- alamo drafthouse
+- amc century city
+- brain dead studios
+- castro theater
+- david geffen theater @ academy museum
+- directors guild of america
+- egyptian theater
+- gardena cinema
+- lacma
+- laemmle royal
+- los feliz 3
+- marciano art foundation
+- moca grand
+- new beverly cinema
+- nuart theater
+- philosophical research society
+- regal la live
+- regency theater
+- roxie theater
+- ted mann theater @ academy museum
+- ucla film archive
+- video archives cinema club @ los feliz theater
+- vista theater
+
+## disc labels
+- criterion collection
+- fox searchlight
+- janus films
+- kino
+- manga entertainment
+- new line
+- new yorker video
+- olive films
+- sony pictures classics
+- studiocanal
+- the weinstein company
+- warner brothers
+
+## show venues
+- 2220 arts + archives
+- bar part time
+- barnsdall gallery theater
+- blue note la
+- coaxial arts
+- dream house
+- el rey theater
+- first congregational church
+- grand performances dtla
+- hollywood bowl
+- in sheep's clothing
+- kia forum
+- lacma
+- lodge room
+- marciano art foundation
+- nimoy theater
+- oracle egg
+- orpheum theater
+- philosophical research society
+- pico union project
+- redcat
+- schoenberg hall @ ucla
+- spearmaiden
+- streaming
+- teragram ballroom
+- the bellweather
+- the brick
+- the broad
+- the echo
+- the ford
+- the great northern
+- the greek theater
+- the regent theater
+- the wallis
+- townhouse venice
+- united theater
+- village vanguard
+- walt disney concert hall
+- will geer theatricum botanicum
+- zebulon

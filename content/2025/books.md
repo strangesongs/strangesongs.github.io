@@ -3,8 +3,6 @@ title: read
 date: 2025
 ---
 
-TITLE (year) author | notes
-
 1. WHEN THE TREES SAY NOTHING: WRITINGS ON NATURE (2003) thomas merton
 2. THE PLACES THAT SCARE YOU (2001) pema chödrön
 3. BUDDHA (2001) karen armstrong
