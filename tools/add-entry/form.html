@@ -7,6 +7,10 @@
 <style>
     body { max-width: 560px; margin: 20px; font: 17px/1.5 Georgia, serif; color: black; background: white; }
     h1 { margin: 0 0 16px; font-size: 28px; font-weight: normal; color: #d22; }
+    h2 { margin: 32px 0 8px; font-size: 17px; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { margin-bottom: 12px; overflow-wrap: anywhere; }
+    li button { font-size: 15px; }
     label { display: block; margin-bottom: 12px; }
     input, select, button { font: inherit; }
     input:not([type=checkbox]), select { display: block; box-sizing: border-box; width: 100%; padding: 6px; }
@@ -66,7 +70,10 @@
     <p id="status" role="status"></p>
 </form>
 
-<ul id="added"></ul>
+<div id="recent" hidden>
+    <h2>latest entries</h2>
+    <ul id="entries"></ul>
+</div>
 
 <script>
 const TOKEN = '{{TOKEN}}';
@@ -151,9 +158,7 @@ form.addEventListener('submit', async event => {
         if (!r.ok) throw new Error(r.error || 'Something went wrong.');
         $('status').className = r.pushed ? '' : 'error';
         $('status').textContent = r.pushed ? `added to ${r.file} and published. live in about a minute.` : r.note;
-        const li = document.createElement('li');
-        li.textContent = r.line;
-        $('added').prepend(li);
+        showRecent();
 
         // A new place joins its dropdown right away.
         const select = $('kind').value === 'show' ? $('show-place') : $('film-place');
@@ -184,6 +189,71 @@ form.addEventListener('submit', async event => {
     }
 });
 
+// The latest entries, each with edit and undo. Both publish right away, like adding.
+async function showRecent() {
+    const r = await post('/recent', {}).catch(() => ({ entries: [] }));
+    $('recent').hidden = !(r.entries || []).length;
+    $('entries').replaceChildren(...(r.entries || []).map(recentItem));
+}
+
+function button(text, onclick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.onclick = onclick;
+    return b;
+}
+
+function recentItem(entry) {
+    const li = document.createElement('li');
+    const say = document.createElement('div');
+    say.setAttribute('role', 'status');
+
+    async function change(edited) {
+        li.querySelectorAll('button, input').forEach(el => { el.disabled = true; });
+        say.className = '';
+        say.textContent = 'saving + publishing…';
+        try {
+            const r = await post('/change', { file: entry.file, line: entry.line, edited });
+            if (!r.ok) throw new Error(r.error || 'Something went wrong.');
+            $('status').className = r.pushed ? '' : 'error';
+            $('status').textContent = r.pushed ? `${edited === undefined ? 'removed' : 'changed'} and published. live in about a minute.` : r.note;
+            showRecent();
+        } catch (error) {
+            li.querySelectorAll('button, input').forEach(el => { el.disabled = false; });
+            say.className = 'error';
+            say.textContent = error.message;
+        }
+    }
+
+    function rest() {
+        const buttons = document.createElement('div');
+        buttons.append(button('edit', editing), ' ', button('undo', () => {
+            buttons.replaceChildren('take it off the list? ', button('yes, remove it', () => change()), ' ', button('cancel', rest));
+        }));
+        say.textContent = '';
+        li.replaceChildren(entry.line, buttons, say);
+    }
+
+    function editing() {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.setAttribute('aria-label', 'edit this entry');
+        input.value = entry.kind === 'book' ? entry.line.replace(/^\d+\. /, '') : entry.line;
+        const save = () => change(input.value);
+        input.onkeydown = event => {
+            if (event.key === 'Enter') save();
+            if (event.key === 'Escape') rest();
+        };
+        li.replaceChildren(input, button('save + publish', save), ' ', button('cancel', rest), say);
+        input.focus();
+    }
+
+    rest();
+    return li;
+}
+
 $('done').addEventListener('click', () => {
     post('/quit', {}).finally(() => {
         document.body.innerHTML = '<h1>add entry</h1><p>closed. you can close this tab.</p>';
@@ -191,6 +261,7 @@ $('done').addEventListener('click', () => {
 });
 
 showFields();
+showRecent();
 </script>
 </body>
 </html>

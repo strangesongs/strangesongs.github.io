@@ -7,14 +7,15 @@
 // pulls, writes the entry into content/YYYY/<kind>.md in the right format and
 // place, commits just that file (plus content/places.md
 // when the place is new), and pushes. GitHub Actions then rebuilds the
-// site. Shuts itself down after 30 minutes idle, or from the "done" button.
+// site. The latest entries are listed under the form, with edit and undo. Shuts itself down after 30 minutes idle, or from the "done" button.
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
-const { KINDS, EntryError, formatEntry, insertEntry, newFileText, newPlace, warnings, FORMATS } = require('./entries');
+const { KINDS, EntryError, formatEntry, insertEntry, newFileText, newPlace, warnings, FORMATS,
+    bare, titleOf, placeOf, findEntry, checkEdited, removeEntry, replaceEntry } = require('./entries');
 const { PLACES_FILE, readPlaces, addPlace } = require('../../places');
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -36,6 +37,28 @@ function git(args) {
 
 let busy = false;
 
+// Before changing files: they have no edits of their own, and we have the newest version.
+async function ready(files) {
+    for (const f of files) {
+        if (await git(['status', '--porcelain', '--', f])) {
+            throw new EntryError(`${f} has changes that aren't committed yet. Commit or discard them first, so they don't get pushed by accident.`);
+        }
+    }
+    await git(['pull', '--ff-only', '--quiet']);
+}
+
+// Commit just these files and push. Returns { pushed, note? }.
+async function publish(files, message) {
+    await git(['add', '--', ...files]);
+    await git(['commit', '--quiet', '-m', message, '--', ...files]);
+    try {
+        await git(['push', '--quiet']);
+    } catch (error) {
+        return { pushed: false, note: `Saved and committed, but the push failed: ${error.message}` };
+    }
+    return { pushed: true };
+}
+
 async function addEntry(input) {
     const entry = formatEntry(input);
     const place = newPlace(input); // null when it's already in places.md
@@ -43,18 +66,10 @@ async function addEntry(input) {
     const file = path.join(REPO, rel);
     const files = place ? [rel, path.relative(REPO, PLACES_FILE)] : [rel];
 
-    if (!DRY_RUN) {
-        for (const f of files) {
-            if (await git(['status', '--porcelain', '--', f])) {
-                throw new EntryError(`${f} has changes that aren't committed yet. Commit or discard them first, so they don't get pushed by accident.`);
-            }
-        }
-        await git(['pull', '--ff-only', '--quiet']);
-    }
+    if (!DRY_RUN) await ready(files);
 
     const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : newFileText(entry.kind, entry.listYear);
-    const bareLine = entry.line.replace(/^\d{2}\.\d{2} /, '');
-    if (before.split('\n').some(line => line.replace(/^(\d{2}\.\d{2}|\d+\.) /, '') === bareLine)) {
+    if (before.split('\n').some(line => bare(line) === bare(entry.line))) {
         throw new EntryError('That exact entry is already in the list.');
     }
 
@@ -65,15 +80,82 @@ async function addEntry(input) {
 
     if (DRY_RUN) return { line, file: rel, pushed: false, note: 'dry run: file written, git skipped' };
 
-    const label = (input.title || input.performers || '').toLowerCase().trim();
-    await git(['add', '--', ...files]);
-    await git(['commit', '--quiet', '-m', `add ${entry.kind}: ${label}`, '--', ...files]);
-    try {
-        await git(['push', '--quiet']);
-    } catch (error) {
-        return { line, file: rel, pushed: false, note: `Saved and committed, but the push failed: ${error.message}` };
+    return { line, file: rel, ...await publish(files, `add ${entry.kind}: ${titleOf(entry.kind, line)}`) };
+}
+
+// The latest entries added or edited with this form that are still in the lists,
+// newest first. Read from the commits, so it also covers earlier days.
+async function recentEntries(count = 5) {
+    if (DRY_RUN) return [];
+    const log = await git(['-c', 'core.quotePath=false', 'log', '-60', '--name-only', '--format=%x00%H%x09%s', '--', 'content']);
+    const found = [];
+    for (const commit of log.split('\0').filter(Boolean)) {
+        const [head, ...names] = commit.split('\n').filter(Boolean);
+        const m = head.match(/^(\w+)\t(?:add|edit) (book|film|show): (.+)$/);
+        const rel = m && names.find(name => name.endsWith(`/${KINDS[m[2]].file}`));
+        if (!rel || !fs.existsSync(path.join(REPO, rel))) continue;
+        const line = findEntry(fs.readFileSync(path.join(REPO, rel), 'utf8'), m[2], m[3].toLowerCase());
+        if (!line || found.some(e => e.file === rel && e.line === line)) continue;
+        found.push({ kind: m[2], file: rel, line, commit: m[1], addedPlace: names.includes('content/places.md') });
+        if (found.length === count) break;
     }
-    return { line, file: rel, pushed: true };
+    return found;
+}
+
+// If that commit put this place in places.md and nothing uses it any more (a
+// typo, say), take it out again. Returns the list it was in, or null.
+async function dropUnusedPlace(entry, name) {
+    if (!entry.addedPlace || !name) return null;
+    const diff = await git(['show', '--format=', '--unified=0', entry.commit, '--', 'content/places.md']);
+    if (!diff.split('\n').includes(`+- ${name}`)) return null;
+    const used = fs.readdirSync(CONTENT).filter(dir => /^\d{4}$/.test(dir)).some(dir =>
+        ['film', 'show'].some(kind => {
+            const file = path.join(CONTENT, dir, KINDS[kind].file);
+            return fs.existsSync(file) && fs.readFileSync(file, 'utf8').split('\n').some(line => placeOf(kind, line) === name);
+        }));
+    if (used) return null;
+    const kinds = entry.kind === 'show' ? ['show venues'] : ['websites', 'theaters', 'disc labels'];
+    const lines = fs.readFileSync(PLACES_FILE, 'utf8').split('\n');
+    let list = null;
+    const at = lines.findIndex(line => {
+        if (line.startsWith('## ')) list = line.slice(3).trim();
+        return kinds.includes(list) && line === `- ${name}`;
+    });
+    if (at === -1) return null;
+    lines.splice(at, 1);
+    fs.writeFileSync(PLACES_FILE, lines.join('\n'));
+    return list;
+}
+
+// Undo a recent entry ({ file, line }), or edit it ({ file, line, edited }).
+async function changeEntry({ file: rel, line, edited }) {
+    const same = e => e.file === rel && e.line === line;
+    const gone = () => new EntryError("That entry has changed since this page loaded. Reload the page.");
+    let entry = (await recentEntries()).find(same);
+    if (!entry) throw gone();
+    const undo = edited === undefined;
+    const next = undo ? null : checkEdited(entry.kind, edited);
+    if (!undo && next === (entry.kind === 'book' ? bare(line) : line)) throw new EntryError('Nothing changed.');
+
+    const places = path.relative(REPO, PLACES_FILE);
+    await ready([rel, places]);
+    entry = (await recentEntries()).find(same); // pulling may have brought changes
+    if (!entry) throw gone();
+
+    const file = path.join(REPO, rel);
+    const before = fs.readFileSync(file, 'utf8');
+    const result = undo ? { text: removeEntry(before, entry.kind, line), line } : replaceEntry(before, entry.kind, line, next);
+    fs.writeFileSync(file, result.text);
+
+    const oldPlace = placeOf(entry.kind, line);
+    const newName = undo ? '' : placeOf(entry.kind, result.line);
+    const list = oldPlace === newName ? null : await dropUnusedPlace(entry, oldPlace);
+    if (list && newName && !readPlaces()[list].includes(newName)) {
+        fs.writeFileSync(PLACES_FILE, addPlace(fs.readFileSync(PLACES_FILE, 'utf8'), list, newName));
+    }
+    const files = list ? [rel, places] : [rel];
+    const message = `${undo ? 'remove' : 'edit'} ${entry.kind}: ${titleOf(entry.kind, result.line)}`;
+    return { line: result.line, file: rel, ...await publish(files, message) };
 }
 
 const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -137,11 +219,15 @@ const server = http.createServer(async (req, res) => {
             send(res, 200, { ok: true });
             return setTimeout(() => process.exit(0), 100);
         }
-        if (req.url === '/add') {
+        if (req.url === '/recent') {
+            const list = (await recentEntries()).map(({ kind, file, line }) => ({ kind, file, line }));
+            return send(res, 200, { entries: list });
+        }
+        if (req.url === '/add' || req.url === '/change') {
             if (busy) return send(res, 409, { error: 'Still saving the last one.' });
             busy = true;
             try {
-                return send(res, 200, await addEntry(input));
+                return send(res, 200, req.url === '/add' ? await addEntry(input) : await changeEntry(input));
             } finally {
                 busy = false;
             }

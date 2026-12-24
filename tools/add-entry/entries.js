@@ -1,7 +1,7 @@
 // Formatting and insertion rules for new log entries. Shared by the add-entry
 // server and its tests; mirrors the content format documented in CLAUDE.md.
 
-const { readPlaces } = require('../../places');
+const { readPlaces, filmPlace } = require('../../places');
 
 const KINDS = {
     book: { file: 'books.md', title: 'read' },
@@ -168,6 +168,82 @@ function insertEntry(text, entry) {
     return { text: lines.join('\n') + '\n', line: entry.line };
 }
 
+// --- changing entries that are already in the list ---
+
+// A line without its date or list number.
+const bare = line => line.replace(/^(\d{2}\.\d{2}|\d+\.) /, '');
+
+// The title (or performers) at the start of a line, lowercase.
+function titleOf(kind, line) {
+    const text = bare(line).split(' | ')[0];
+    return (kind === 'show' ? text : text.replace(/ \(\d{4}\) .*$/, '')).toLowerCase();
+}
+
+// Where a line says it was seen (without any link), or ''.
+function placeOf(kind, line) {
+    if (kind === 'book') return '';
+    const fields = line.replace(/ \*$/, '').split(' | ');
+    const place = kind === 'show' ? fields[1] || '' : filmPlace(fields);
+    return place.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
+}
+
+// The line of the entry added with this title: the last one that matches, if any.
+function findEntry(text, kind, title) {
+    const want = title.replace(/\s+/g, ' ').trim();
+    const pattern = kind === 'book' ? NUMBERED : DATED;
+    return text.split('\n').filter(line => pattern.test(line)).reverse().find(line => {
+        const has = titleOf(kind, line);
+        // a book without a year has its author right after the title
+        return has === want || (kind === 'book' && !/ \(\d{4}\) /.test(line) && has.startsWith(`${want} `));
+    }) || null;
+}
+
+// An edited line, checked so that it can't break the list. Books come without their number.
+function checkEdited(kind, value) {
+    const line = String(value || '').replace(/\s+/g, ' ').trim();
+    if (!line) throw new EntryError('The entry is empty. Use undo to take it off the list.');
+    if (kind === 'book') {
+        if (NUMBERED.test(line) || /^[-#*]/.test(line)) throw new EntryError('Leave the list number out: just TITLE (year) author | notes.');
+        return line;
+    }
+    const m = line.match(DATED);
+    if (!m || Number(m[1]) < 1 || Number(m[1]) > 12 || Number(m[2]) < 1 || Number(m[2]) > 31) {
+        throw new EntryError('Start with the date, like 12.23.');
+    }
+    if (kind === 'film' && !/^\d{2}\.\d{2} .+ \(\d{4}\) .+ \| \S/.test(line)) {
+        throw new EntryError('A film looks like: MM.DD TITLE (year) director | format | theater, or | website.');
+    }
+    if (kind === 'show' && !/^\d{2}\.\d{2} [^|]+ \| \S/.test(line)) {
+        throw new EntryError('A show looks like: MM.DD PERFORMERS | venue | notes.');
+    }
+    return line;
+}
+
+function removeEntry(text, kind, line) {
+    const lines = text.replace(/\s+$/, '').split('\n');
+    const at = lines.lastIndexOf(line);
+    if (at === -1) throw new EntryError("That entry isn't in the list any more. Reload the page.");
+    lines.splice(at, 1);
+    if (kind === 'book') {
+        for (let i = at; i < lines.length; i++) lines[i] = lines[i].replace(NUMBERED, (m, n) => `${Number(n) - 1}. `);
+    } else if (at > 0 && lines[at - 1].trim() === '' && (lines[at] || '').trim() === '') {
+        lines.splice(at, 1); // it was the only one that month: keep one blank line, not two
+    }
+    return lines.join('\n').replace(/\s+$/, '') + '\n';
+}
+
+function replaceEntry(text, kind, line, edited) {
+    if (kind === 'book') edited = `${line.match(NUMBERED)[0]}${edited}`;
+    if (kind === 'book' || edited.slice(0, 5) === line.slice(0, 5)) {
+        const lines = text.split('\n');
+        const at = lines.lastIndexOf(line);
+        if (at === -1) throw new EntryError("That entry isn't in the list any more. Reload the page.");
+        lines[at] = edited;
+        return { text: lines.join('\n'), line: edited };
+    }
+    return insertEntry(removeEntry(text, kind, line), { kind, line: edited }); // its date changed
+}
+
 // The place typed or picked in the form, if it isn't in content/places.md yet.
 function newPlace(input) {
     if (input.kind !== 'film' && input.kind !== 'show') return null;
@@ -178,4 +254,5 @@ function newPlace(input) {
     return known.includes(name) ? null : { kind, name };
 }
 
-module.exports = { KINDS, FORMATS, EntryError, formatEntry, insertEntry, newFileText, newPlace, warnings };
+module.exports = { KINDS, FORMATS, EntryError, formatEntry, insertEntry, newFileText, newPlace, warnings,
+    bare, titleOf, placeOf, findEntry, checkEdited, removeEntry, replaceEntry };
