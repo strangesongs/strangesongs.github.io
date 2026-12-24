@@ -48,7 +48,8 @@ date: 2026
 10.07 CHARLEMAGNE PALESTINE | the brick | strumming music; presented by piano spheres; [program](https://pianospheres.org/event/charlemagne-palestine-in-concert/)
 10.08 BODY/HEAD, MY GENERATION | zebulon
 10.09 HIDDEN IDENTITY | lacma | jazz at lacma, jazz refractions festival
-10.16 GEORGE, CHIQUITA MAGIC | 2220 arts + archives | jazz refractions festival
+10.15 GEORGE, CHIQUITA MAGIC | 2220 arts + archives | jazz refractions festival
+10.16 VICTORIA MARKS: A DEER WALKS INTO A DANCE | nimoy theater | with rian alcid, maya billig, karen chuang, aaron mason; music by simon chernow; dance performance, world premiere; presented by cap ucla; [program](https://cap.ucla.edu/event/victoria-marks)
 10.17 FREMAJAKO, DOYEON KIM’S QUARTET | redcat | jazz refractions/angel city jazz festival
 10.21 JAFFE / DAHL / REINHART / HAFFNER QUARTET, CHRISTINA WHEELER | 2220 arts + archives
 
