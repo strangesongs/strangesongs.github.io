@@ -103,5 +103,6 @@ new ones added in the form are appended here. this file isn't published.
 - united theater
 - village vanguard
 - walt disney concert hall
+- war memorial opera house
 - will geer theatricum botanicum
 - zebulon

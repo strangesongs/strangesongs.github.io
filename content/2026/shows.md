@@ -32,6 +32,7 @@ date: 2026
 05.30 WEEKEND AT JOHNNY'S DAY 3 | coaxial arts
 
 06.10 RAFIQ BHATIA | 2220 arts + archives | environments (w/ ian chang + riley mulherkar)
+06.23 SAN FRANCISCO OPERA: ELEKTRA | war memorial opera house | richard strauss; conducted by eun sun kim; with elena pankratova (elektra), elza van den heever (chrysothemis), michaela schuster (klytemnestra), kyle ketelsen (orest), william burden (aegisth); production by keith warner; [program](https://www.sfopera.com/operas/elektra/)
 06.26 BORED LORD | bar part time | pride friday
 06.27 HONEY DIJON | the great northern | pink block pride 2026
 
