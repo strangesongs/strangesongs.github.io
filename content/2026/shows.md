@@ -50,7 +50,7 @@ date: 2026
 10.09 HIDDEN IDENTITY | lacma | jazz at lacma, jazz refractions festival
 10.15 GEORGE, CHIQUITA MAGIC | 2220 arts + archives | jazz refractions festival
 10.16 VICTORIA MARKS: A DEER WALKS INTO A DANCE | nimoy theater | with rian alcid, maya billig, karen chuang, aaron mason; music by simon chernow; dance performance, world premiere; presented by cap ucla; [program](https://cap.ucla.edu/event/victoria-marks)
-10.17 FREMAJAKO, DOYEON KIM’S QUARTET | redcat | jazz refractions/angel city jazz festival
+10.17 FREMAKAJO, DOYEON KIM’S QUARTET | redcat | jazz refractions/angel city jazz festival
 10.21 JAFFE / DAHL / REINHART / HAFFNER QUARTET, CHRISTINA WHEELER | 2220 arts + archives
 
 11.22 PIERRE-LAURENT AIMARD | 2220 arts + archives | an afternoon of music and conversation with mark swed, on schoenberg and his legacy; presented by piano spheres; [program](https://pianospheres.org/event/pierre-laurent-aimard-an-afternoon-of-music-and-conversation/)
