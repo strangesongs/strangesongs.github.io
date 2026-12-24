@@ -161,3 +161,4 @@ date: 2026
 12.20 BETHLEHEM (2007) peggy ahwesh | [ubuweb](https://www.ubu.com/film/ahwesh_bethlehem.html)
 12.22 CAROL (2015) todd haynes | dcp | roxie theater | "carol day" screening *
 12.23 GASMAN (1998) lynne ramsey | [youtube](https://youtu.be/6AwJk5Rq9oM?si=xu3VwxstRHKmnNxo)
+12.23 TAKE THE 5:10 TO DREAMLAND (1976) bruce conner | [ok.ru](https://ok.ru/video/6908806498982)
