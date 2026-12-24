@@ -88,7 +88,9 @@ function formatEntry(input) {
     const venue = field(input.place, 'Venue', { required: true }).toLowerCase();
     // The program ("composer: work; composer: work") always comes first in the notes.
     const program = lowerKeepLinks(field(input.program, 'Program'));
-    const allNotes = [program, notes].filter(Boolean).join('; ');
+    // A link to the venue's program page goes last.
+    const programUrl = link(input.programLink);
+    const allNotes = [program, notes, programUrl && `[program](${programUrl})`].filter(Boolean).join('; ');
     const line = `${prefix} ${performers} | ${venue}${allNotes ? ` | ${allNotes}` : ''}`;
     return { kind, listYear: date.year, line };
 }
