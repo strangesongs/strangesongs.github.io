@@ -4,7 +4,7 @@ date: 2026
 ---
 
 01.11 WIL BLADES + JEFF PARKER + ROY MCCURDY JR | united theater
-01.12 MORTON FELDMAN CENTENNIAL MARATHON (VICKI RAY, ANDREW MCINTOSH, NIC GERPE, CONOR HANICK, TODD MOELLENBERG, ERIKA DUKE) | the brick | feldman: for john cage, palais de mari, piano piece (to philip guston), piano, patterns in a chromatic field; presented by piano spheres; [program](https://www.pbssocal.org/event/morton-feldman-centennial-marathon-day-1-of-2)
+01.12 MORTON FELDMAN CENTENNIAL MARATHON (VICKI RAY, ANDREW MCINTOSH, NIC GERPE, CONOR HANICK, TODD MOELLENBERG, ERIKA DUKE) | the brick | feldman: for john cage, palais de mari, piano, patterns in a chromatic field; presented by piano spheres; [program](https://www.pbssocal.org/event/morton-feldman-centennial-marathon-day-1-of-2)
 
 02.03 GREEN UMBRELLA NEW MUSIC SERIES | walt disney concert hall | samuel adams: heartwood; francisco coll: partita i; sílvia lanao: desert bloom; nico muhly: unison spans; anthony cheung: respire; conducted by elim chan; [program](https://www.laphil.com/events/adams-cheung-and-lanao)
 02.07 FRED FRITH, SHELLEY BURGON, MODERN CURRENT | 2220 arts + archives
@@ -49,8 +49,8 @@ date: 2026
 10.09 HIDDEN IDENTITY | lacma | jazz at lacma, jazz refractions festival
 10.16 GEORGE, CHIQUITA MAGIC | 2220 arts + archives | jazz refractions festival
 10.17 FREMAJAKO, DOYEON KIM’S QUARTET | redcat | jazz refractions/angel city jazz festival
-10.21 JAFFE / DAHL / REINHART / HAFFNER QUARTET, CHRISTINA WHEELER | 2220 arts and archives
+10.21 JAFFE / DAHL / REINHART / HAFFNER QUARTET, CHRISTINA WHEELER | 2220 arts + archives
 
-11.22 PIERRE-LAURENT AIMARD | 2220 arts and archives | an afternoon of music and conversation with mark swed, on schoenberg and his legacy; presented by piano spheres; [program](https://pianospheres.org/event/pierre-laurent-aimard-an-afternoon-of-music-and-conversation/)
+11.22 PIERRE-LAURENT AIMARD | 2220 arts + archives | an afternoon of music and conversation with mark swed, on schoenberg and his legacy; presented by piano spheres; [program](https://pianospheres.org/event/pierre-laurent-aimard-an-afternoon-of-music-and-conversation/)
 
 12.14 ECHOI: CANTO OSTINATO (VICKI RAY, GLORIA CHENG, SIDNEY HOPSON, TIM FEENEY, JONATHAN HEPFER) | marciano art foundation | simeon ten holt; played live with tacita dean's "film" (2011); co-presented by maf and monday evening concerts; [program](https://www.mondayeveningconcerts.org/canto-ostinato)
