@@ -20,6 +20,7 @@ new ones added in the form are appended here. this file isn't published.
 - yesmovies.ag
 - youtube
 - youtube tv
+- torrented file
 
 ## theaters
 - 2220 arts + archives
