@@ -63,3 +63,4 @@ date: 2026
 58. ELECTRA (1979) sophocles | translated by kenneth mcleish
 59. ANTIGONE (1979) sophocles | translated y kenneth mcleish
 60. PHILOCTETES (1979) sophocles | translated by kenneth mcleish
+61. PLAYBOY (2018) constance debré
