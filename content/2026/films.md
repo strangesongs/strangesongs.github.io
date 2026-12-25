@@ -164,3 +164,4 @@ date: 2026
 12.23 TAKE THE 5:10 TO DREAMLAND (1976) bruce conner | [ok.ru](https://ok.ru/video/6908806498982)
 12.23 VALSE TRISTE (1977) bruce conner | [ok.ru](https://ok.ru/video/8808839449138)
 12.23 THE COLOR OF LOVE (1994) peggy ahwesh | [torrented file](https://drive.google.com/file/d/1jB1aWGu0vTJHNd2zHayUe0N6tWm48dp-/view?usp=drive_link)
+12.24 IN A LONELY PLACE (1950) nicholas ray | criterion channel *
