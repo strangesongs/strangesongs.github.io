@@ -62,3 +62,4 @@ date: 2026
 57. THE SONNETS (1963) ted berrigan
 58. ELECTRA (1979) sophocles | translated by kenneth mcleish
 59. ANTIGONE (1979) sophocles | translated y kenneth mcleish
+60. PHILOCTETES (1979) sophocles | translated by kenneth mcleish
